@@ -1,0 +1,1680 @@
+{
+  "users": [
+    {
+      "_id": "usr-superadmin-001",
+      "name": "Dr. Evelyn Harper",
+      "email": "superadmin@eduflow.edu",
+      "passwordHash": "$2b$10$VCEjz6GBGcAE9Fa4AAPVOO7eoLEZcaWXMidIRAgcr0tki.MUwnuGm",
+      "role": "Super Admin",
+      "phone": "01713531778",
+      "department": "Executive Administration",
+      "status": "Active",
+      "themePreference": "dark",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": true,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-06-16T04:15:00.000Z",
+      "updatedAt": "2026-12-13T18:00:05.341Z"
+    },
+    {
+      "_id": "usr-admin-002",
+      "name": "Marcus Bennett",
+      "email": "admin@eduflow.edu",
+      "passwordHash": "$2b$10$VCEjz6GBGcAE9Fa4AAPVOO7eoLEZcaWXMidIRAgcr0tki.MUwnuGm",
+      "role": "Admin",
+      "phone": "+1 (555) 100-2002",
+      "department": "Academic Operations",
+      "avatar": "",
+      "status": "Active",
+      "themePreference": "light",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": true,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-07-16T04:15:00.000Z"
+    },
+    {
+      "_id": "usr-teacher-003",
+      "name": "Prof. Priya Nair",
+      "email": "teacher@eduflow.edu",
+      "passwordHash": "$2b$10$VCEjz6GBGcAE9Fa4AAPVOO7eoLEZcaWXMidIRAgcr0tki.MUwnuGm",
+      "role": "Teacher",
+      "phone": "+1 (555) 234-8812",
+      "department": "Mathematics & Computing",
+      "avatar": "",
+      "status": "Active",
+      "themePreference": "light",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": false,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-08-15T04:15:00.000Z"
+    },
+    {
+      "_id": "usr-student-004",
+      "name": "Aarav Sharma",
+      "email": "student@eduflow.edu",
+      "passwordHash": "$2b$10$VCEjz6GBGcAE9Fa4AAPVOO7eoLEZcaWXMidIRAgcr0tki.MUwnuGm",
+      "role": "Student",
+      "phone": "+1 (555) 312-4412",
+      "department": "Grade 10 - A",
+      "avatar": "",
+      "status": "Active",
+      "themePreference": "light",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": true,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-09-14T04:15:00.000Z"
+    }
+  ],
+  "teachers": [
+    {
+      "_id": "tch-001",
+      "teacherId": "TCH-2026-001",
+      "fullName": "Prof. Priya Nair",
+      "email": "teacher@eduflow.edu",
+      "phone": "+1 (555) 234-8812",
+      "qualification": "M.Sc. Applied Mathematics",
+      "specialization": "Calculus & Discrete Mathematics",
+      "subjects": [
+        "Mathematics",
+        "Computer Science"
+      ],
+      "assignedClasses": [
+        "Grade 10",
+        "Grade 12"
+      ],
+      "joinDate": "2022-08-15",
+      "experienceYears": 9,
+      "salary": 5800,
+      "address": "420 Oakridge Avenue, Springfield",
+      "profileImage": "",
+      "status": "Active",
+      "performanceScore": 96
+    },
+    {
+      "_id": "tch-002",
+      "teacherId": "TCH-2026-002",
+      "fullName": "Dr. Julian Vance",
+      "email": "julian.vance@eduflow.edu",
+      "phone": "+1 (555) 348-9921",
+      "qualification": "Ph.D. Theoretical Physics",
+      "specialization": "Mechanics & Electromagnetism",
+      "subjects": [
+        "Physics",
+        "Applied Science"
+      ],
+      "assignedClasses": [
+        "Grade 11",
+        "Grade 12"
+      ],
+      "joinDate": "2021-01-10",
+      "experienceYears": 12,
+      "salary": 6400,
+      "address": "118 Maple Court, Springfield",
+      "profileImage": "",
+      "status": "Active",
+      "performanceScore": 94
+    },
+    {
+      "_id": "tch-003",
+      "teacherId": "TCH-2026-003",
+      "fullName": "Claire Holloway",
+      "email": "claire.holloway@eduflow.edu",
+      "phone": "+1 (555) 419-7730",
+      "qualification": "M.A. English Literature",
+      "specialization": "Academic Writing & Rhetoric",
+      "subjects": [
+        "English",
+        "Literature"
+      ],
+      "assignedClasses": [
+        "Grade 9",
+        "Grade 10"
+      ],
+      "joinDate": "2023-07-01",
+      "experienceYears": 6,
+      "salary": 4900,
+      "address": "74 Birchwood Lane, Springfield",
+      "profileImage": "",
+      "status": "Active",
+      "performanceScore": 92
+    },
+    {
+      "_id": "tch-004",
+      "teacherId": "TCH-2026-004",
+      "fullName": "Dr. Kenji Takahashi",
+      "email": "kenji.takahashi@eduflow.edu",
+      "phone": "+1 (555) 589-2214",
+      "qualification": "Ph.D. Organic Chemistry",
+      "specialization": "Biochemistry & Analytical Labs",
+      "subjects": [
+        "Chemistry",
+        "Biology"
+      ],
+      "assignedClasses": [
+        "Grade 10",
+        "Grade 11"
+      ],
+      "joinDate": "2020-09-01",
+      "experienceYears": 11,
+      "salary": 6100,
+      "address": "905 Cedar Park Blvd, Springfield",
+      "profileImage": "",
+      "status": "Active",
+      "performanceScore": 95
+    },
+    {
+      "_id": "tch-005",
+      "teacherId": "TCH-2026-005",
+      "fullName": "Amara Osei",
+      "email": "amara.osei@eduflow.edu",
+      "phone": "+1 (555) 612-3309",
+      "qualification": "M.S. Software Engineering",
+      "specialization": "Algorithms & Data Structures",
+      "subjects": [
+        "Computer Science",
+        "Information Technology"
+      ],
+      "assignedClasses": [
+        "Grade 9",
+        "Grade 11",
+        "Grade 12"
+      ],
+      "joinDate": "2023-01-15",
+      "experienceYears": 7,
+      "salary": 5600,
+      "address": "290 Willow Creek Dr, Springfield",
+      "profileImage": "",
+      "status": "Active",
+      "performanceScore": 97
+    },
+    {
+      "_id": "tch-006",
+      "teacherId": "TCH-2026-006",
+      "fullName": "Samuel Lindqvist",
+      "email": "samuel.lindqvist@eduflow.edu",
+      "phone": "+1 (555) 740-1188",
+      "qualification": "M.A. World History",
+      "specialization": "Modern History & Economics",
+      "subjects": [
+        "History",
+        "Economics"
+      ],
+      "assignedClasses": [
+        "Grade 9",
+        "Grade 12"
+      ],
+      "joinDate": "2022-03-01",
+      "experienceYears": 8,
+      "salary": 5100,
+      "address": "55 Elmwood Terrace, Springfield",
+      "profileImage": "",
+      "status": "On Leave",
+      "performanceScore": 89
+    }
+  ],
+  "classes": [
+    {
+      "_id": "cls-001",
+      "name": "Grade 9",
+      "gradeLevel": 9,
+      "sections": [
+        "A",
+        "B"
+      ],
+      "classTeacherId": "tch-003",
+      "classTeacherName": "Claire Holloway",
+      "roomNumber": "Block A - 101",
+      "capacity": 60,
+      "academicYear": "2026-2027",
+      "subjects": [
+        "Mathematics",
+        "English",
+        "Science",
+        "History",
+        "Computer Science"
+      ]
+    },
+    {
+      "_id": "cls-002",
+      "name": "Grade 10",
+      "gradeLevel": 10,
+      "sections": [
+        "A",
+        "B"
+      ],
+      "classTeacherId": "tch-001",
+      "classTeacherName": "Prof. Priya Nair",
+      "roomNumber": "Block A - 204",
+      "capacity": 60,
+      "academicYear": "2026-2027",
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "English",
+        "Computer Science"
+      ]
+    },
+    {
+      "_id": "cls-003",
+      "name": "Grade 11",
+      "gradeLevel": 11,
+      "sections": [
+        "A",
+        "B"
+      ],
+      "classTeacherId": "tch-004",
+      "classTeacherName": "Dr. Kenji Takahashi",
+      "roomNumber": "Block B - 302",
+      "capacity": 55,
+      "academicYear": "2026-2027",
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology",
+        "Computer Science"
+      ]
+    },
+    {
+      "_id": "cls-004",
+      "name": "Grade 12",
+      "gradeLevel": 12,
+      "sections": [
+        "A",
+        "B"
+      ],
+      "classTeacherId": "tch-002",
+      "classTeacherName": "Dr. Julian Vance",
+      "roomNumber": "Block B - 401",
+      "capacity": 55,
+      "academicYear": "2026-2027",
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Computer Science",
+        "Economics",
+        "English"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "_id": "crs-001",
+      "courseCode": "MTH-101",
+      "title": "Advanced Mathematics & Calculus",
+      "description": "Differential calculus, linear algebra, probability, and analytical geometry.",
+      "credits": 4,
+      "department": "Mathematics",
+      "className": "Grade 10",
+      "teacherId": "tch-001",
+      "teacherName": "Prof. Priya Nair",
+      "subjects": [
+        "Algebra II",
+        "Trigonometry",
+        "Calculus Foundations"
+      ],
+      "enrolledCount": 48,
+      "status": "Active"
+    },
+    {
+      "_id": "crs-002",
+      "courseCode": "PHY-201",
+      "title": "Classical & Modern Physics",
+      "description": "Newtonian mechanics, thermodynamics, optics, and introductory quantum theory.",
+      "credits": 4,
+      "department": "Physical Sciences",
+      "className": "Grade 11",
+      "teacherId": "tch-002",
+      "teacherName": "Dr. Julian Vance",
+      "subjects": [
+        "Mechanics",
+        "Electromagnetism",
+        "Wave Optics"
+      ],
+      "enrolledCount": 42,
+      "status": "Active"
+    },
+    {
+      "_id": "crs-003",
+      "courseCode": "CSC-105",
+      "title": "Computer Science & Programming",
+      "description": "Data structures, algorithms, web fundamentals, and object-oriented design.",
+      "credits": 4,
+      "department": "Computing",
+      "className": "Grade 12",
+      "teacherId": "tch-005",
+      "teacherName": "Amara Osei",
+      "subjects": [
+        "Python & JS",
+        "Data Structures",
+        "Database Systems"
+      ],
+      "enrolledCount": 51,
+      "status": "Active"
+    },
+    {
+      "_id": "crs-004",
+      "courseCode": "CHM-102",
+      "title": "Organic & Analytical Chemistry",
+      "description": "Chemical bonding, reaction kinetics, titration labs, and organic synthesis.",
+      "credits": 3,
+      "department": "Chemical Sciences",
+      "className": "Grade 10",
+      "teacherId": "tch-004",
+      "teacherName": "Dr. Kenji Takahashi",
+      "subjects": [
+        "Stoichiometry",
+        "Organic Chemistry",
+        "Lab Analysis"
+      ],
+      "enrolledCount": 44,
+      "status": "Active"
+    },
+    {
+      "_id": "crs-005",
+      "courseCode": "ENG-091",
+      "title": "English Literature & Composition",
+      "description": "Critical reading, persuasive essays, classic literature, and rhetoric.",
+      "credits": 3,
+      "department": "Humanities",
+      "className": "Grade 9",
+      "teacherId": "tch-003",
+      "teacherName": "Claire Holloway",
+      "subjects": [
+        "World Literature",
+        "Academic Writing",
+        "Speech"
+      ],
+      "enrolledCount": 54,
+      "status": "Active"
+    },
+    {
+      "_id": "crs-006",
+      "courseCode": "ECN-204",
+      "title": "Macroeconomics & Modern History",
+      "description": "Monetary policy, global markets, and 20th-century geopolitical shifts.",
+      "credits": 3,
+      "department": "Social Sciences",
+      "className": "Grade 12",
+      "teacherId": "tch-006",
+      "teacherName": "Samuel Lindqvist",
+      "subjects": [
+        "Microeconomics",
+        "Macroeconomics",
+        "Modern History"
+      ],
+      "enrolledCount": 38,
+      "status": "Active"
+    }
+  ],
+  "students": [
+    {
+      "_id": "stu-002",
+      "studentId": "STU-2026-002",
+      "fullName": "Elena Rostova",
+      "email": "elena.rostova@eduflow.edu",
+      "phone": "+1 (555) 398-1120",
+      "dateOfBirth": "2008-11-03",
+      "gender": "Female",
+      "address": "88 Lakeview Drive, Springfield",
+      "fatherName": "Viktor Rostov",
+      "motherName": "Natalia Rostova",
+      "className": "Grade 12",
+      "section": "A",
+      "rollNumber": "12A-01",
+      "admissionDate": "2023-08-21",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-003",
+      "studentId": "STU-2026-003",
+      "fullName": "Marcus Vance",
+      "email": "marcus.vance@eduflow.edu",
+      "phone": "+1 (555) 874-9023",
+      "dateOfBirth": "2011-02-19",
+      "gender": "Male",
+      "address": "310 Pine Street, Springfield",
+      "fatherName": "Derek Vance",
+      "motherName": "Hannah Vance",
+      "className": "Grade 9",
+      "section": "A",
+      "rollNumber": "09A-01",
+      "admissionDate": "2026-08-15",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-004",
+      "studentId": "STU-2026-004",
+      "fullName": "Sofia Alvarez",
+      "email": "sofia.alvarez@eduflow.edu",
+      "phone": "+1 (555) 643-7781",
+      "dateOfBirth": "2009-07-25",
+      "gender": "Female",
+      "address": "19 Sunset Blvd, Springfield",
+      "fatherName": "Carlos Alvarez",
+      "motherName": "Lucia Alvarez",
+      "className": "Grade 11",
+      "section": "A",
+      "rollNumber": "11A-01",
+      "admissionDate": "2025-08-14",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-005",
+      "studentId": "STU-2026-005",
+      "fullName": "Daniel Kim",
+      "email": "daniel.kim@eduflow.edu",
+      "phone": "+1 (555) 419-3305",
+      "dateOfBirth": "2010-09-08",
+      "gender": "Male",
+      "address": "504 Maplewood Ave, Springfield",
+      "fatherName": "Jin-Soo Kim",
+      "motherName": "Grace Kim",
+      "className": "Grade 10",
+      "section": "A",
+      "rollNumber": "10A-02",
+      "admissionDate": "2024-08-20",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-006",
+      "studentId": "STU-2026-006",
+      "fullName": "Nadia Okafor",
+      "email": "nadia.okafor@eduflow.edu",
+      "phone": "+1 (555) 502-6619",
+      "dateOfBirth": "2009-01-14",
+      "gender": "Female",
+      "address": "77 Riverbend Road, Springfield",
+      "fatherName": "Chidi Okafor",
+      "motherName": "Amaka Okafor",
+      "className": "Grade 11",
+      "section": "B",
+      "rollNumber": "11B-01",
+      "admissionDate": "2025-08-16",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-007",
+      "studentId": "STU-2026-007",
+      "fullName": "Liam O'Connor",
+      "email": "liam.oconnor@eduflow.edu",
+      "phone": "+1 (555) 615-4820",
+      "dateOfBirth": "2011-05-30",
+      "gender": "Male",
+      "address": "62 Clover Hill, Springfield",
+      "fatherName": "Patrick O'Connor",
+      "motherName": "Erin O'Connor",
+      "className": "Grade 9",
+      "section": "B",
+      "rollNumber": "09B-01",
+      "admissionDate": "2026-08-17",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-008",
+      "studentId": "STU-2026-008",
+      "fullName": "Zara Al-Mansoor",
+      "email": "zara.almansoor@eduflow.edu",
+      "phone": "+1 (555) 728-9941",
+      "dateOfBirth": "2008-12-09",
+      "gender": "Female",
+      "address": "230 Crescent Way, Springfield",
+      "fatherName": "Tariq Al-Mansoor",
+      "motherName": "Layla Al-Mansoor",
+      "className": "Grade 12",
+      "section": "A",
+      "rollNumber": "12A-02",
+      "admissionDate": "2023-08-22",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-009",
+      "studentId": "STU-2026-009",
+      "fullName": "Noah Chen",
+      "email": "noah.chen@eduflow.edu",
+      "phone": "+1 (555) 831-2240",
+      "dateOfBirth": "2010-03-21",
+      "gender": "Male",
+      "address": "115 Brookside Ln, Springfield",
+      "fatherName": "Wei Chen",
+      "motherName": "Mei Lin",
+      "className": "Grade 10",
+      "section": "B",
+      "rollNumber": "10B-01",
+      "admissionDate": "2024-08-19",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-010",
+      "studentId": "STU-2026-010",
+      "fullName": "Maya Patel",
+      "email": "maya.patel@eduflow.edu",
+      "phone": "+1 (555) 904-1173",
+      "dateOfBirth": "2011-08-11",
+      "gender": "Female",
+      "address": "412 Cedar Heights, Springfield",
+      "fatherName": "Vikram Patel",
+      "motherName": "Ananya Patel",
+      "className": "Grade 9",
+      "section": "A",
+      "rollNumber": "09A-02",
+      "admissionDate": "2026-08-15",
+      "profileImage": "",
+      "status": "Active"
+    },
+    {
+      "_id": "stu-011",
+      "studentId": "STU-2026-011",
+      "fullName": "Lucas Moreau",
+      "email": "lucas.moreau@eduflow.edu",
+      "phone": "+1 (555) 294-8532",
+      "dateOfBirth": "2008-10-02",
+      "gender": "Male",
+      "address": "194 Garden View, Springfield",
+      "fatherName": "Jean Moreau",
+      "motherName": "Sophie Moreau",
+      "className": "Grade 12",
+      "section": "B",
+      "rollNumber": "12B-01",
+      "admissionDate": "2023-08-20",
+      "profileImage": "",
+      "status": "Inactive"
+    },
+    {
+      "_id": "stu-012",
+      "studentId": "STU-2026-012",
+      "fullName": "Hannah Brooks",
+      "email": "hannah.brooks@eduflow.edu",
+      "phone": "+1 (555) 478-6104",
+      "dateOfBirth": "2009-06-17",
+      "gender": "Female",
+      "address": "339 Summit Ridge, Springfield",
+      "fatherName": "Edward Brooks",
+      "motherName": "Rachel Brooks",
+      "className": "Grade 11",
+      "section": "A",
+      "rollNumber": "11A-02",
+      "admissionDate": "2025-08-14",
+      "profileImage": "",
+      "status": "Active"
+    }
+  ],
+  "attendance": [
+    {
+      "_id": "att-g10-6",
+      "date": "2026-12-07",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-6",
+      "date": "2026-12-07",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-5",
+      "date": "2026-12-08",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-5",
+      "date": "2026-12-08",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-4",
+      "date": "2026-12-09",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-4",
+      "date": "2026-12-09",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-3",
+      "date": "2026-12-10",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-3",
+      "date": "2026-12-10",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Leave",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-2",
+      "date": "2026-12-11",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Absent",
+          "remarks": "Medical leave"
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-2",
+      "date": "2026-12-11",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-1",
+      "date": "2026-12-12",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Late",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-1",
+      "date": "2026-12-12",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g10-0",
+      "date": "2026-12-13",
+      "className": "Grade 10",
+      "section": "A",
+      "markedBy": "Prof. Priya Nair",
+      "records": [
+        {
+          "studentId": "stu-001",
+          "studentCode": "STU-2026-001",
+          "studentName": "Aarav Sharma",
+          "rollNumber": "10A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-005",
+          "studentCode": "STU-2026-005",
+          "studentName": "Daniel Kim",
+          "rollNumber": "10A-02",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-009",
+          "studentCode": "STU-2026-009",
+          "studentName": "Noah Chen",
+          "rollNumber": "10B-01",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    },
+    {
+      "_id": "att-g9-0",
+      "date": "2026-12-13",
+      "className": "Grade 9",
+      "section": "A",
+      "markedBy": "Claire Holloway",
+      "records": [
+        {
+          "studentId": "stu-003",
+          "studentCode": "STU-2026-003",
+          "studentName": "Marcus Vance",
+          "rollNumber": "09A-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-007",
+          "studentCode": "STU-2026-007",
+          "studentName": "Liam O'Connor",
+          "rollNumber": "09B-01",
+          "status": "Present",
+          "remarks": ""
+        },
+        {
+          "studentId": "stu-010",
+          "studentCode": "STU-2026-010",
+          "studentName": "Maya Patel",
+          "rollNumber": "09A-02",
+          "status": "Present",
+          "remarks": ""
+        }
+      ]
+    }
+  ],
+  "examinations": [
+    {
+      "_id": "exm-001",
+      "title": "Midterm Assessment 2026",
+      "examType": "Midterm",
+      "className": "Grade 10",
+      "section": "All",
+      "academicYear": "2026-2027",
+      "startDate": "2026-11-29",
+      "endDate": "2026-12-06",
+      "status": "Published",
+      "subjects": [
+        {
+          "subjectName": "Mathematics",
+          "date": "2026-11-29",
+          "startTime": "09:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Hall A"
+        },
+        {
+          "subjectName": "Physics",
+          "date": "2026-12-01",
+          "startTime": "09:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Hall A"
+        },
+        {
+          "subjectName": "Chemistry",
+          "date": "2026-12-03",
+          "startTime": "09:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Lab 2"
+        },
+        {
+          "subjectName": "English",
+          "date": "2026-12-05",
+          "startTime": "09:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Hall B"
+        }
+      ]
+    },
+    {
+      "_id": "exm-002",
+      "title": "Senior Mock Finals 2026",
+      "examType": "Final",
+      "className": "Grade 12",
+      "section": "All",
+      "academicYear": "2026-2027",
+      "startDate": "2026-12-23",
+      "endDate": "2026-12-16",
+      "status": "Scheduled",
+      "subjects": [
+        {
+          "subjectName": "Mathematics",
+          "date": "2026-12-23",
+          "startTime": "09:30 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Main Auditorium"
+        },
+        {
+          "subjectName": "Computer Science",
+          "date": "2026-12-21",
+          "startTime": "09:30 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "CS Lab 1"
+        },
+        {
+          "subjectName": "Physics",
+          "date": "2026-12-18",
+          "startTime": "09:30 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Main Auditorium"
+        }
+      ]
+    },
+    {
+      "_id": "exm-003",
+      "title": "Term 1 Practical & Theory",
+      "examType": "Unit Test",
+      "className": "Grade 11",
+      "section": "All",
+      "academicYear": "2026-2027",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-12",
+      "status": "Completed",
+      "subjects": [
+        {
+          "subjectName": "Physics",
+          "date": "2026-12-08",
+          "startTime": "10:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Hall C"
+        },
+        {
+          "subjectName": "Chemistry",
+          "date": "2026-12-10",
+          "startTime": "10:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Lab 1"
+        },
+        {
+          "subjectName": "Biology",
+          "date": "2026-12-12",
+          "startTime": "10:00 AM",
+          "totalMarks": 100,
+          "passingMarks": 40,
+          "room": "Lab 2"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "_id": "res-001",
+      "examId": "exm-001",
+      "examTitle": "Midterm Assessment 2026",
+      "studentId": "stu-001",
+      "studentCode": "STU-2026-001",
+      "studentName": "Aarav Sharma",
+      "className": "Grade 10",
+      "section": "A",
+      "rollNumber": "10A-01",
+      "marks": [
+        {
+          "subjectName": "Mathematics",
+          "obtainedMarks": 94,
+          "totalMarks": 100,
+          "grade": "A+",
+          "gpa": 4
+        },
+        {
+          "subjectName": "Physics",
+          "obtainedMarks": 88,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.8
+        },
+        {
+          "subjectName": "Chemistry",
+          "obtainedMarks": 85,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.7
+        },
+        {
+          "subjectName": "English",
+          "obtainedMarks": 91,
+          "totalMarks": 100,
+          "grade": "A+",
+          "gpa": 4
+        }
+      ],
+      "totalObtained": 358,
+      "totalMax": 400,
+      "percentage": 89.5,
+      "gpa": 3.88,
+      "overallGrade": "A+",
+      "status": "Pass",
+      "published": true
+    },
+    {
+      "_id": "res-002",
+      "examId": "exm-001",
+      "examTitle": "Midterm Assessment 2026",
+      "studentId": "stu-005",
+      "studentCode": "STU-2026-005",
+      "studentName": "Daniel Kim",
+      "className": "Grade 10",
+      "section": "A",
+      "rollNumber": "10A-02",
+      "marks": [
+        {
+          "subjectName": "Mathematics",
+          "obtainedMarks": 82,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.6
+        },
+        {
+          "subjectName": "Physics",
+          "obtainedMarks": 79,
+          "totalMarks": 100,
+          "grade": "B+",
+          "gpa": 3.4
+        },
+        {
+          "subjectName": "Chemistry",
+          "obtainedMarks": 84,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.7
+        },
+        {
+          "subjectName": "English",
+          "obtainedMarks": 76,
+          "totalMarks": 100,
+          "grade": "B+",
+          "gpa": 3.3
+        }
+      ],
+      "totalObtained": 321,
+      "totalMax": 400,
+      "percentage": 80.25,
+      "gpa": 3.5,
+      "overallGrade": "A",
+      "status": "Pass",
+      "published": true
+    },
+    {
+      "_id": "res-003",
+      "examId": "exm-001",
+      "examTitle": "Midterm Assessment 2026",
+      "studentId": "stu-009",
+      "studentCode": "STU-2026-009",
+      "studentName": "Noah Chen",
+      "className": "Grade 10",
+      "section": "B",
+      "rollNumber": "10B-01",
+      "marks": [
+        {
+          "subjectName": "Mathematics",
+          "obtainedMarks": 91,
+          "totalMarks": 100,
+          "grade": "A+",
+          "gpa": 4
+        },
+        {
+          "subjectName": "Physics",
+          "obtainedMarks": 86,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.8
+        },
+        {
+          "subjectName": "Chemistry",
+          "obtainedMarks": 74,
+          "totalMarks": 100,
+          "grade": "B+",
+          "gpa": 3.2
+        },
+        {
+          "subjectName": "English",
+          "obtainedMarks": 80,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.6
+        }
+      ],
+      "totalObtained": 331,
+      "totalMax": 400,
+      "percentage": 82.75,
+      "gpa": 3.65,
+      "overallGrade": "A",
+      "status": "Pass",
+      "published": true
+    },
+    {
+      "_id": "res-004",
+      "examId": "exm-003",
+      "examTitle": "Term 1 Practical & Theory",
+      "studentId": "stu-004",
+      "studentCode": "STU-2026-004",
+      "studentName": "Sofia Alvarez",
+      "className": "Grade 11",
+      "section": "A",
+      "rollNumber": "11A-01",
+      "marks": [
+        {
+          "subjectName": "Physics",
+          "obtainedMarks": 89,
+          "totalMarks": 100,
+          "grade": "A",
+          "gpa": 3.8
+        },
+        {
+          "subjectName": "Chemistry",
+          "obtainedMarks": 92,
+          "totalMarks": 100,
+          "grade": "A+",
+          "gpa": 4
+        },
+        {
+          "subjectName": "Biology",
+          "obtainedMarks": 90,
+          "totalMarks": 100,
+          "grade": "A+",
+          "gpa": 4
+        }
+      ],
+      "totalObtained": 271,
+      "totalMax": 300,
+      "percentage": 90.33,
+      "gpa": 3.93,
+      "overallGrade": "A+",
+      "status": "Pass",
+      "published": false
+    }
+  ],
+  "payments": [
+    {
+      "_id": "pay-001",
+      "invoiceNo": "INV-2026-1001",
+      "studentId": "stu-001",
+      "studentCode": "STU-2026-001",
+      "studentName": "Aarav Sharma",
+      "className": "Grade 10",
+      "feeType": "Semester Fee",
+      "monthOrTerm": "Fall 2026",
+      "amount": 1450,
+      "paidAmount": 1450,
+      "dueDate": "2026-11-23",
+      "paymentDate": "2026-11-21",
+      "paymentMethod": "Stripe Card",
+      "status": "Paid",
+      "remarks": "Full semester tuition cleared"
+    },
+    {
+      "_id": "pay-002",
+      "invoiceNo": "INV-2026-1002",
+      "studentId": "stu-002",
+      "studentCode": "STU-2026-002",
+      "studentName": "Elena Rostova",
+      "className": "Grade 12",
+      "feeType": "Semester Fee",
+      "monthOrTerm": "Fall 2026",
+      "amount": 1650,
+      "paidAmount": 1650,
+      "dueDate": "2026-11-28",
+      "paymentDate": "2026-11-27",
+      "paymentMethod": "Bank Transfer",
+      "status": "Paid",
+      "remarks": "Graduating batch fee"
+    },
+    {
+      "_id": "pay-003",
+      "invoiceNo": "INV-2026-1003",
+      "studentId": "stu-003",
+      "studentCode": "STU-2026-003",
+      "studentName": "Marcus Vance",
+      "className": "Grade 9",
+      "feeType": "Monthly Tuition",
+      "monthOrTerm": "December 2026",
+      "amount": 450,
+      "paidAmount": 0,
+      "dueDate": "2026-12-18",
+      "paymentDate": "",
+      "paymentMethod": "Pending",
+      "status": "Unpaid",
+      "remarks": "Invoice issued"
+    },
+    {
+      "_id": "pay-004",
+      "invoiceNo": "INV-2026-1004",
+      "studentId": "stu-004",
+      "studentCode": "STU-2026-004",
+      "studentName": "Sofia Alvarez",
+      "className": "Grade 11",
+      "feeType": "Semester Fee",
+      "monthOrTerm": "Fall 2026",
+      "amount": 1550,
+      "paidAmount": 1550,
+      "dueDate": "2026-12-01",
+      "paymentDate": "2026-12-03",
+      "paymentMethod": "Online Portal",
+      "status": "Paid",
+      "remarks": "Paid on time"
+    },
+    {
+      "_id": "pay-005",
+      "invoiceNo": "INV-2026-1005",
+      "studentId": "stu-005",
+      "studentCode": "STU-2026-005",
+      "studentName": "Daniel Kim",
+      "className": "Grade 10",
+      "feeType": "Monthly Tuition",
+      "monthOrTerm": "December 2026",
+      "amount": 480,
+      "paidAmount": 240,
+      "dueDate": "2026-12-11",
+      "paymentDate": "2026-12-10",
+      "paymentMethod": "Cash",
+      "status": "Partial",
+      "remarks": "50% installment paid"
+    },
+    {
+      "_id": "pay-006",
+      "invoiceNo": "INV-2026-1006",
+      "studentId": "stu-006",
+      "studentCode": "STU-2026-006",
+      "studentName": "Nadia Okafor",
+      "className": "Grade 11",
+      "feeType": "Lab & Library",
+      "monthOrTerm": "December 2026",
+      "amount": 280,
+      "paidAmount": 280,
+      "dueDate": "2026-12-08",
+      "paymentDate": "2026-12-07",
+      "paymentMethod": "Bank Transfer",
+      "status": "Paid",
+      "remarks": "Science lab access"
+    },
+    {
+      "_id": "pay-007",
+      "invoiceNo": "INV-2026-1007",
+      "studentId": "stu-008",
+      "studentCode": "STU-2026-008",
+      "studentName": "Zara Al-Mansoor",
+      "className": "Grade 12",
+      "feeType": "Examination Fee",
+      "monthOrTerm": "December 2026",
+      "amount": 320,
+      "paidAmount": 0,
+      "dueDate": "2026-12-09",
+      "paymentDate": "",
+      "paymentMethod": "Pending",
+      "status": "Overdue",
+      "remarks": "Reminder sent to guardian"
+    },
+    {
+      "_id": "pay-008",
+      "invoiceNo": "INV-2026-1008",
+      "studentId": "stu-010",
+      "studentCode": "STU-2026-010",
+      "studentName": "Maya Patel",
+      "className": "Grade 9",
+      "feeType": "Semester Fee",
+      "monthOrTerm": "Fall 2026",
+      "amount": 1350,
+      "paidAmount": 1350,
+      "dueDate": "2026-11-25",
+      "paymentDate": "2026-11-24",
+      "paymentMethod": "Stripe Card",
+      "status": "Paid",
+      "remarks": "Cleared"
+    }
+  ],
+  "notices": [
+    {
+      "_id": "ntc-001",
+      "title": "Winter Semester Final Examination Schedule Released",
+      "content": "The Senior Mock Finals and Winter Semester schedules for Grades 9-12 are now published. Students must report to their assigned examination halls 20 minutes prior to the start time with valid ID cards.",
+      "category": "Examination",
+      "priority": "High",
+      "isPinned": true,
+      "publishDate": "2026-12-12",
+      "expiryDate": "2027-01-02",
+      "audience": "All",
+      "authorName": "Marcus Bennett"
+    },
+    {
+      "_id": "ntc-002",
+      "title": "Annual Science & Robotics Expo 2026",
+      "content": "Registration is open for all Grade 9-12 teams interested in presenting prototypes at the Annual Science & Robotics Expo. Submit project abstracts to Dr. Julian Vance by Friday.",
+      "category": "Event",
+      "priority": "Normal",
+      "isPinned": true,
+      "publishDate": "2026-12-10",
+      "expiryDate": "2026-12-28",
+      "audience": "Students",
+      "authorName": "Dr. Julian Vance"
+    },
+    {
+      "_id": "ntc-003",
+      "title": "December Tuition & Examination Fee Deadline",
+      "content": "Guardians and students are kindly reminded to clear any pending December tuition or examination fee invoices before the 20th of the month to avoid late surcharges.",
+      "category": "Fee",
+      "priority": "High",
+      "isPinned": false,
+      "publishDate": "2026-12-09",
+      "expiryDate": "2026-12-23",
+      "audience": "All",
+      "authorName": "Accounts Office"
+    },
+    {
+      "_id": "ntc-004",
+      "title": "Faculty Curriculum Calibration Workshop",
+      "content": "All department heads and subject teachers will convene in Conference Hall B this Thursday at 2:30 PM to finalize Spring 2027 syllabus outcomes and grading rubrics.",
+      "category": "Academic",
+      "priority": "Normal",
+      "isPinned": false,
+      "publishDate": "2026-12-07",
+      "expiryDate": "2026-12-20",
+      "audience": "Teachers",
+      "authorName": "Dr. Evelyn Harper"
+    }
+  ],
+  "activities": [
+    {
+      "_id": "act-fa7797f9",
+      "type": "student",
+      "title": "Student record removed: Aarav Sharma",
+      "description": "Deleted STU-2026-001 from records.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-13T17:56:24.266Z",
+      "createdAt": "2026-12-13T17:56:24.266Z",
+      "updatedAt": "2026-12-13T17:56:24.266Z"
+    },
+    {
+      "_id": "act-7dfcea62",
+      "type": "student",
+      "title": "Student profile updated: Aarav Sharma",
+      "description": "Updated details for STU-2026-001.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-13T17:50:02.216Z",
+      "createdAt": "2026-12-13T17:50:02.217Z",
+      "updatedAt": "2026-12-13T17:50:02.217Z"
+    },
+    {
+      "_id": "act-1a8950a6",
+      "type": "student",
+      "title": "Student record removed: Test Verification Student",
+      "description": "Deleted STU-2026-013 from records.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-13T17:42:29.913Z",
+      "createdAt": "2026-12-13T17:42:29.913Z",
+      "updatedAt": "2026-12-13T17:42:29.913Z"
+    },
+    {
+      "_id": "act-1c487e72",
+      "type": "student",
+      "title": "New student registered: Test Verification Student",
+      "description": "STU-2026-013 enrolled in Grade 10 - Section A.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-13T17:42:29.902Z",
+      "createdAt": "2026-12-13T17:42:29.902Z",
+      "updatedAt": "2026-12-13T17:42:29.902Z"
+    },
+    {
+      "_id": "act-001",
+      "type": "result",
+      "title": "Midterm Assessment 2026 results published",
+      "description": "Grade 10 official marks and GPAs released for 3 students.",
+      "actor": "Prof. Priya Nair",
+      "timestamp": "2026-12-13T08:15:00.000Z"
+    },
+    {
+      "_id": "act-002",
+      "type": "payment",
+      "title": "Invoice INV-2026-1006 marked Paid",
+      "description": "Nadia Okafor cleared $280 for Lab & Library fees.",
+      "actor": "Marcus Bennett",
+      "timestamp": "2026-12-12T05:15:00.000Z"
+    },
+    {
+      "_id": "act-003",
+      "type": "attendance",
+      "title": "Daily attendance submitted for Grade 10 - A",
+      "description": "Marked present/late records for today's morning roll call.",
+      "actor": "Prof. Priya Nair",
+      "timestamp": "2026-12-13T03:15:00.000Z"
+    },
+    {
+      "_id": "act-004",
+      "type": "student",
+      "title": "New student admission completed",
+      "description": "Maya Patel enrolled into Grade 9 - Section A (Roll 09A-02).",
+      "actor": "Marcus Bennett",
+      "timestamp": "2026-12-11T09:15:00.000Z"
+    },
+    {
+      "_id": "act-005",
+      "type": "notice",
+      "title": "Urgent examination schedule posted",
+      "description": "Winter Semester Final Examination Schedule pinned for all students.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-12T10:15:00.000Z"
+    }
+  ],
+  "settings": [
+    {
+      "_id": "set-institution",
+      "key": "institution",
+      "institutionName": "EduFlow Academy & Institute",
+      "tagline": "Empowering Academic Excellence & Modern Learning",
+      "email": "admissions@eduflow.edu",
+      "phone": "+1 (555) 800-4500",
+      "address": "1200 Academic Way, Springfield, IL 62704",
+      "website": "https://eduflow.edu",
+      "academicYear": "2026-2027",
+      "gradingScale": "4.0 GPA Standard",
+      "currency": "USD"
+    }
+  ]
+}

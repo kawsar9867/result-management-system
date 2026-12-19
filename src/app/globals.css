@@ -1,26 +1,51 @@
 @import "tailwindcss";
+@import "@heroui/styles";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sms-bg: #f8fafc;
+  --sms-card: #ffffff;
+  --sms-border: #e2e8f0;
+  --sms-text: #0f172a;
+  --sms-muted: #64748b;
+  --sms-primary: #2563eb;
+  --sms-indigo: #4f46e5;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --sms-bg: #0b1120;
+  --sms-card: #111827;
+  --sms-border: #1e293b;
+  --sms-text: #f8fafc;
+  --sms-muted: #94a3b8;
+  --sms-primary: #3b82f6;
+  --sms-indigo: #6366f1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background-color: var(--sms-bg);
+  color: var(--sms-text);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
