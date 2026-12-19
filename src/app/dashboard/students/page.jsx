@@ -46,7 +46,9 @@ function StudentsContent() {
       section,
       status,
     });
-    const res = await fetch(`/api/students?${qs.toString()}`, { cache: "no-store" });
+    const res = await fetch(`/api/students?${qs.toString()}`, {
+      cache: "no-store",
+    });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     return data;
@@ -95,7 +97,9 @@ function StudentsContent() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/students/${deleteTarget._id}`, { method: "DELETE" });
+      const res = await fetch(`/api/students/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       toast.success("Student record deleted");
@@ -142,7 +146,7 @@ function StudentsContent() {
               setSearch(e.target.value);
             }}
             placeholder="Search by name, ID, roll no, or email..."
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm focus:border-blue-600  focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
           />
         </div>
 
@@ -192,9 +196,9 @@ function StudentsContent() {
       </div>
 
       {/* Students Table */}
-      {loading ? (
+      {loading ?
         <TableSkeleton rows={6} />
-      ) : students.length === 0 ? (
+      : students.length === 0 ?
         <EmptyState
           icon={Users}
           title="No students found"
@@ -215,8 +219,7 @@ function StudentsContent() {
             )
           }
         />
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      : <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-slate-200/80 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
@@ -246,7 +249,10 @@ function StudentsContent() {
                         <div className="flex items-center gap-3">
                           <Avatar size="sm" color="accent">
                             {stu.profileImage && (
-                              <Avatar.Image src={stu.profileImage} alt={stu.fullName} />
+                              <Avatar.Image
+                                src={stu.profileImage}
+                                alt={stu.fullName}
+                              />
                             )}
                             <Avatar.Fallback>{initials}</Avatar.Fallback>
                           </Avatar>
@@ -254,7 +260,9 @@ function StudentsContent() {
                             <p className="font-semibold text-slate-900 dark:text-white">
                               {stu.fullName}
                             </p>
-                            <p className="text-xs text-slate-500">{stu.gender}</p>
+                            <p className="text-xs text-slate-500">
+                              {stu.gender}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -265,10 +273,14 @@ function StudentsContent() {
                         <p className="font-medium text-slate-800 dark:text-slate-200">
                           {stu.className} - Sec {stu.section}
                         </p>
-                        <p className="text-slate-500">Roll: {stu.rollNumber || "—"}</p>
+                        <p className="text-slate-500">
+                          Roll: {stu.rollNumber || "—"}
+                        </p>
                       </td>
                       <td className="px-4 py-3.5 text-xs">
-                        <p className="text-slate-700 dark:text-slate-300">{stu.email}</p>
+                        <p className="text-slate-700 dark:text-slate-300">
+                          {stu.email}
+                        </p>
                         <p className="text-slate-500">{stu.phone}</p>
                       </td>
                       <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">
@@ -335,13 +347,18 @@ function StudentsContent() {
                     <span>Previous</span>
                   </Pagination.Previous>
                 </Pagination.Item>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <Pagination.Item key={p}>
-                    <Pagination.Link isActive={p === page} onPress={() => setPage(p)}>
-                      {p}
-                    </Pagination.Link>
-                  </Pagination.Item>
-                ))}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (p) => (
+                    <Pagination.Item key={p}>
+                      <Pagination.Link
+                        isActive={p === page}
+                        onPress={() => setPage(p)}
+                      >
+                        {p}
+                      </Pagination.Link>
+                    </Pagination.Item>
+                  ),
+                )}
                 <Pagination.Item>
                   <Pagination.Next
                     isDisabled={page >= totalPages}
@@ -355,7 +372,7 @@ function StudentsContent() {
             </Pagination>
           </div>
         </div>
-      )}
+      }
 
       <StudentFormModal
         isOpen={formOpen}
@@ -369,12 +386,12 @@ function StudentsContent() {
         isOpen={Boolean(detailStudent)}
         onOpenChange={(open) => !open && setDetailStudent(null)}
         onEdit={
-          writable
-            ? (stu) => {
-                setEditingStudent(stu);
-                setFormOpen(true);
-              }
-            : null
+          writable ?
+            (stu) => {
+              setEditingStudent(stu);
+              setFormOpen(true);
+            }
+          : null
         }
       />
 

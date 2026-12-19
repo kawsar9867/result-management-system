@@ -25,9 +25,9 @@ const EMPTY_FORM = {
 
 function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
   const [form, setForm] = useState(() =>
-    initialStudent
-      ? { ...EMPTY_FORM, ...initialStudent }
-      : { ...EMPTY_FORM, admissionDate: new Date().toISOString().split("T")[0] }
+    initialStudent ?
+      { ...EMPTY_FORM, ...initialStudent }
+    : { ...EMPTY_FORM, admissionDate: new Date().toISOString().split("T")[0] },
   );
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -55,7 +55,10 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
     e.preventDefault();
     setSaving(true);
     try {
-      const url = initialStudent ? `/api/students/${initialStudent._id}` : "/api/students";
+      const url =
+        initialStudent ?
+          `/api/students/${initialStudent._id}`
+        : "/api/students";
       const method = initialStudent ? "PUT" : "POST";
       const res = await fetch(url, {
         method,
@@ -75,7 +78,7 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
   };
 
   const inputCls =
-    "h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white";
+    "h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 focus:border-blue-600  focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white";
   const labelCls =
     "mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400";
 
@@ -84,7 +87,9 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
       <Modal.Body className="space-y-4">
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950">
           <Avatar size="lg" color="accent">
-            {form.profileImage && <Avatar.Image src={form.profileImage} alt={form.fullName} />}
+            {form.profileImage && (
+              <Avatar.Image src={form.profileImage} alt={form.fullName} />
+            )}
             <Avatar.Fallback>
               {(form.fullName || "ST").slice(0, 2).toUpperCase()}
             </Avatar.Fallback>
@@ -165,7 +170,9 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
               type="date"
               className={inputCls}
               value={form.dateOfBirth}
-              onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, dateOfBirth: e.target.value })
+              }
             />
           </div>
           <div>
@@ -238,7 +245,9 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
               type="date"
               className={inputCls}
               value={form.admissionDate}
-              onChange={(e) => setForm({ ...form, admissionDate: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, admissionDate: e.target.value })
+              }
             />
           </div>
           <div>
@@ -267,7 +276,11 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
       </Modal.Body>
 
       <Modal.Footer className="mt-4">
-        <Button type="button" variant="tertiary" onPress={() => onOpenChange(false)}>
+        <Button
+          type="button"
+          variant="tertiary"
+          onPress={() => onOpenChange(false)}
+        >
           Cancel
         </Button>
         <Button
@@ -282,7 +295,12 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
   );
 }
 
-export function StudentFormModal({ isOpen, onOpenChange, initialStudent, onSaved }) {
+export function StudentFormModal({
+  isOpen,
+  onOpenChange,
+  initialStudent,
+  onSaved,
+}) {
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <Modal.Container size="lg" placement="auto">
@@ -290,7 +308,9 @@ export function StudentFormModal({ isOpen, onOpenChange, initialStudent, onSaved
           <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>
-              {initialStudent ? `Edit Student — ${initialStudent.fullName}` : "Add New Student"}
+              {initialStudent ?
+                `Edit Student — ${initialStudent.fullName}`
+              : "Add New Student"}
             </Modal.Heading>
           </Modal.Header>
           {isOpen && (

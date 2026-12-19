@@ -1,6 +1,46 @@
 {
   "users": [
     {
+      "_id": "use-dd109f52",
+      "name": "Eshan Ahmed",
+      "email": "kbosuniya@gmail.com",
+      "passwordHash": "$2b$10$oHxPxPvewkEYgBssKkt3IOmNxGb8P4/jQM2NoTWROpc1dbC0c8Urq",
+      "role": "Student",
+      "phone": "01713531778",
+      "department": "Grade 10",
+      "avatar": "",
+      "status": "Active",
+      "themePreference": "light",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": true,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-12-19T09:03:48.443Z",
+      "updatedAt": "2026-12-19T09:03:48.443Z"
+    },
+    {
+      "_id": "use-0869ca93",
+      "name": "Eshan ahmed",
+      "email": "eshan@gmail.com",
+      "passwordHash": "$2b$10$wLvIpp.Kza4oaDDpmzpPHeDoRMvxmz5eAd9ixncqNx6adOUeOoly.",
+      "role": "Student",
+      "phone": "01713531778",
+      "department": "Grade 10",
+      "avatar": "",
+      "status": "Active",
+      "themePreference": "dark",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "paymentAlerts": true,
+        "attendanceAlerts": true,
+        "examAlerts": true
+      },
+      "createdAt": "2026-12-19T08:52:54.818Z",
+      "updatedAt": "2026-12-19T08:53:50.610Z"
+    },
+    {
       "_id": "usr-superadmin-001",
       "name": "Dr. Evelyn Harper",
       "email": "superadmin@eduflow.edu",
@@ -17,7 +57,7 @@
         "examAlerts": true
       },
       "createdAt": "2026-06-16T04:15:00.000Z",
-      "updatedAt": "2026-12-13T18:00:05.341Z"
+      "updatedAt": "2026-12-19T08:57:19.843Z"
     },
     {
       "_id": "usr-admin-002",
@@ -421,6 +461,26 @@
     }
   ],
   "students": [
+    {
+      "_id": "stu-26f0f98e",
+      "studentId": "145445",
+      "fullName": "akjhsfui",
+      "email": "asfuia@gmail.com",
+      "phone": "0172654615",
+      "dateOfBirth": "2030-05-04",
+      "gender": "Male",
+      "address": "gart4wrfaghaer",
+      "fatherName": "fase fgaer",
+      "motherName": "agreat",
+      "className": "Grade 10",
+      "section": "A",
+      "rollNumber": "211",
+      "admissionDate": "2026-12-19",
+      "profileImage": "/uploads/avatar-7a9c2b3f.png",
+      "status": "Active",
+      "createdAt": "2026-12-19T08:59:00.198Z",
+      "updatedAt": "2026-12-19T08:59:00.198Z"
+    },
     {
       "_id": "stu-002",
       "studentId": "STU-2026-002",
@@ -1581,6 +1641,36 @@
     }
   ],
   "activities": [
+    {
+      "_id": "act-51d94fdb",
+      "type": "student",
+      "title": "New Student account registered",
+      "description": "Eshan Ahmed (kbosuniya@gmail.com) joined EduFlow.",
+      "actor": "Eshan Ahmed",
+      "timestamp": "2026-12-19T09:03:48.445Z",
+      "createdAt": "2026-12-19T09:03:48.445Z",
+      "updatedAt": "2026-12-19T09:03:48.445Z"
+    },
+    {
+      "_id": "act-6fc309c5",
+      "type": "student",
+      "title": "New student registered: akjhsfui",
+      "description": "145445 enrolled in Grade 10 - Section A.",
+      "actor": "Dr. Evelyn Harper",
+      "timestamp": "2026-12-19T08:59:00.199Z",
+      "createdAt": "2026-12-19T08:59:00.199Z",
+      "updatedAt": "2026-12-19T08:59:00.199Z"
+    },
+    {
+      "_id": "act-4bfabe15",
+      "type": "student",
+      "title": "New Student account registered",
+      "description": "Eshan ahmed (eshan@gmail.com) joined EduFlow.",
+      "actor": "Eshan ahmed",
+      "timestamp": "2026-12-19T08:52:54.821Z",
+      "createdAt": "2026-12-19T08:52:54.821Z",
+      "updatedAt": "2026-12-19T08:52:54.821Z"
+    },
     {
       "_id": "act-fa7797f9",
       "type": "student",
