@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
+import { apiFetch } from "@/lib/api";
 
 const EMPTY_FORM = {
   teacherId: "",
@@ -43,10 +44,9 @@ function TeacherFormInner({ initialTeacher, onOpenChange, onSaved }) {
     setSaving(true);
     try {
       const url = initialTeacher ? `/api/teachers/${initialTeacher._id}` : "/api/teachers";
-      const method = initialTeacher ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const method = initialTeacher ? "PATCH" : "POST";
+      const res = await apiFetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();

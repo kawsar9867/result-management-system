@@ -8,6 +8,7 @@ const STATUS_MAP = {
   Present: { color: "success", label: "Present" },
   Pass: { color: "success", label: "Pass" },
   Published: { color: "success", label: "Published" },
+  Draft: { color: "warning", label: "Draft" },
   Completed: { color: "success", label: "Completed" },
   Pending: { color: "warning", label: "Pending" },
   Partial: { color: "warning", label: "Partial" },

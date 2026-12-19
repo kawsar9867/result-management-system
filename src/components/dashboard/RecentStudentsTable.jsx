@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Eye } from "lucide-react";
 import { Avatar } from "@heroui/react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { resolveAssetUrl } from "@/lib/api";
 
 export function RecentStudentsTable({ students = [] }) {
   return (
@@ -58,7 +59,7 @@ export function RecentStudentsTable({ students = [] }) {
                     <div className="flex items-center gap-2.5">
                       <Avatar size="sm" color="accent">
                         {stu.profileImage && (
-                          <Avatar.Image src={stu.profileImage} alt={stu.fullName} />
+                          <Avatar.Image src={resolveAssetUrl(stu.profileImage)} alt={stu.fullName} />
                         )}
                         <Avatar.Fallback>{initials}</Avatar.Fallback>
                       </Avatar>

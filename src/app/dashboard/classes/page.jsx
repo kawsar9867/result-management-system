@@ -5,6 +5,7 @@ import { Layers, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button, Chip, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { TableSkeleton } from "@/components/shared/LoadingSkeleton";
@@ -39,8 +40,8 @@ export default function ClassesPage() {
 
   const fetchClassesAndTeachers = useCallback(async () => {
     const [cRes, tRes] = await Promise.all([
-      fetch("/api/classes", { cache: "no-store" }),
-      fetch("/api/teachers", { cache: "no-store" }),
+      apiFetch("/api/classes"),
+      apiFetch("/api/teachers"),
     ]);
     const cData = await cRes.json();
     const tData = await tRes.json();
@@ -101,9 +102,8 @@ export default function ClassesPage() {
     try {
       const url = editing ? `/api/classes/${editing._id}` : "/api/classes";
       const method = editing ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
@@ -122,7 +122,7 @@ export default function ClassesPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/classes/${deleteTarget._id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/classes/${deleteTarget._id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete class");
       toast.success("Class removed");
       setDeleteTarget(null);
@@ -192,6 +192,8 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={() => openModal(cls)}
+                      aria-label="Edit class"
+                      title="Edit class"
                       className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -199,6 +201,8 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(cls)}
+                      aria-label="Delete class"
+                      title="Delete class"
                       className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

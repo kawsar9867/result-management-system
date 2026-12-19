@@ -5,6 +5,7 @@ import { CalendarCheck, CheckCircle2, Clock, Save, UserX } from "lucide-react";
 import { Button, Tabs } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatCard } from "@/components/shared/StatCard";
@@ -39,19 +40,18 @@ export default function AttendancePage() {
 
   const fetchAttendanceData = useCallback(async () => {
     const [stuRes, attRes, allAttRes] = await Promise.all([
-      fetch(`/api/students?className=${encodeURIComponent(className)}&section=${encodeURIComponent(section)}&limit=100`, {
-        cache: "no-store",
-      }),
-      fetch(
-        `/api/attendance?date=${encodeURIComponent(date)}&className=${encodeURIComponent(className)}&section=${encodeURIComponent(section)}`,
-        { cache: "no-store" }
+      apiFetch(`/api/students?className=${encodeURIComponent(className)}&section=${encodeURIComponent(section)}&limit=100`),
+      apiFetch(
+        `/api/attendance?date=${encodeURIComponent(date)}&className=${encodeURIComponent(className)}&section=${encodeURIComponent(section)}`
       ),
-      fetch("/api/attendance", { cache: "no-store" }),
+      apiFetch("/api/attendance"),
     ]);
 
     const stuData = await stuRes.json();
+    if (!stuRes.ok) throw new Error(stuData.message || stuData.error || "Failed to load students");
     const attData = await attRes.json();
-    const allAttData = await allAttRes.json();
+    if (!attRes.ok) throw new Error(attData.message || attData.error || "Failed to load attendance");
+    const allAttData = allAttRes.ok ? await allAttRes.json() : { attendance: [], summary: null };
 
     const stuList = stuData.students || [];
     const existingSheet = (attData.attendance || [])[0];
@@ -144,9 +144,8 @@ export default function AttendancePage() {
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/attendance", {
+      const res = await apiFetch("/api/attendance", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ date, className, section, records }),
       });
       const data = await res.json();
@@ -173,36 +172,28 @@ export default function AttendancePage() {
           title="Attendance Rate"
           value={`${summary.attendanceRate}%`}
           icon={CalendarCheck}
-          growth="Overall"
-          trend="up"
-          comparison="Present + Late"
+          subtitle="Overall (Present + Late)"
           tone="emerald"
         />
         <StatCard
           title="Present Marks"
           value={summary.present}
           icon={CheckCircle2}
-          growth="Recorded"
-          trend="up"
-          comparison="across all sheets"
+          subtitle="Recorded across all sheets"
           tone="blue"
         />
         <StatCard
           title="Late / Leave"
           value={summary.late + summary.leave}
           icon={Clock}
-          growth={`${summary.late} Late`}
-          trend="up"
-          comparison={`${summary.leave} Approved Leave`}
+          subtitle={`${summary.late} Late • ${summary.leave} Leave`}
           tone="amber"
         />
         <StatCard
           title="Absences"
           value={summary.absent}
           icon={UserX}
-          growth="Flagged"
-          trend="down"
-          comparison="needs follow-up"
+          subtitle="Flagged for follow-up"
           tone="rose"
         />
       </div>

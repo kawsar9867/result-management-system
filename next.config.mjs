@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
@@ -14,6 +13,20 @@ const nextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    const backendOrigin = (process.env.BACKEND_URL || "").trim().replace(/\/+$/, "");
+    if (!backendOrigin) return [];
+    return [
+      {
+        source: "/backend-api/:path*",
+        destination: `${backendOrigin}/api/:path*`,
+      },
+      {
+        source: "/uploads/:path*",
+        destination: `${backendOrigin}/uploads/:path*`,
+      },
+    ];
   },
 };
 

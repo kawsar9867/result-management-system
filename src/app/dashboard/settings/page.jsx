@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Bell, Building2, Lock, Palette, Save, User } from "lucide-react";
+import { Bell, Building2, Lock, Palette, Save, User, Users } from "lucide-react";
 import { Button, Switch, Tabs } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { TableSkeleton } from "@/components/shared/LoadingSkeleton";
+import { UsersManagementPanel } from "@/components/settings/UsersManagementPanel";
 
 export default function SettingsPage() {
   const { user, setUser } = useAuth();
@@ -33,7 +35,7 @@ export default function SettingsPage() {
     address: "",
     website: "",
     academicYear: "2026-2027",
-    gradingScale: "4.0 GPA Standard",
+    gradingScale: "Standard 5.00 GPA",
     currency: "USD",
   });
 
@@ -53,7 +55,7 @@ export default function SettingsPage() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch("/api/settings", { cache: "no-store" });
+        const res = await apiFetch("/api/settings");
         const data = await res.json();
         if (data.profile) {
           setProfile({
@@ -82,10 +84,9 @@ export default function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch("/api/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ section: "profile", data: profile }),
+      const res = await apiFetch("/api/auth/update-profile", {
+        method: "PATCH",
+        body: JSON.stringify(profile),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -102,9 +103,8 @@ export default function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch("/api/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      const res = await apiFetch("/api/settings", {
+        method: "PATCH",
         body: JSON.stringify({ section: "institution", data: institution }),
       });
       const data = await res.json();
@@ -125,9 +125,8 @@ export default function SettingsPage() {
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await apiFetch("/api/auth/change-password", {
+        method: "PATCH",
         body: JSON.stringify({
           currentPassword: passwords.currentPassword,
           newPassword: passwords.newPassword,
@@ -147,9 +146,8 @@ export default function SettingsPage() {
   const savePreferences = async () => {
     setSaving(true);
     try {
-      const res = await fetch("/api/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      const res = await apiFetch("/api/settings", {
+        method: "PATCH",
         body: JSON.stringify({
           section: "preferences",
           data: {
@@ -191,6 +189,12 @@ export default function SettingsPage() {
             {canEditInstitution && (
               <Tabs.Tab id="institution">
                 <Building2 className="mr-1.5 h-4 w-4" /> Institution Info
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            )}
+            {canWrite(user?.role, "users") && (
+              <Tabs.Tab id="users">
+                <Users className="mr-1.5 h-4 w-4" /> Users & Roles
                 <Tabs.Indicator />
               </Tabs.Tab>
             )}
@@ -457,6 +461,12 @@ export default function SettingsPage() {
             </Button>
           </div>
         </Tabs.Panel>
+        {/* Admin Users Tab */}
+        {canWrite(user?.role, "users") && (
+          <Tabs.Panel id="users" className="pt-4">
+            <UsersManagementPanel />
+          </Tabs.Panel>
+        )}
       </Tabs>
     </div>
   );

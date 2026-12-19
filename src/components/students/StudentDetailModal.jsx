@@ -3,6 +3,7 @@
 import { Calendar, Mail, MapPin, Phone, UserCheck } from "lucide-react";
 import { Avatar, Button, Modal } from "@heroui/react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { resolveAssetUrl } from "@/lib/api";
 
 export function StudentDetailModal({ student, isOpen, onOpenChange, onEdit }) {
   if (!student) return null;
@@ -24,7 +25,7 @@ export function StudentDetailModal({ student, isOpen, onOpenChange, onEdit }) {
             <div className="flex flex-col items-start gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950">
               <Avatar size="lg" color="accent">
                 {student.profileImage && (
-                  <Avatar.Image src={student.profileImage} alt={student.fullName} />
+                  <Avatar.Image src={resolveAssetUrl(student.profileImage)} alt={student.fullName} />
                 )}
                 <Avatar.Fallback>{initials}</Avatar.Fallback>
               </Avatar>

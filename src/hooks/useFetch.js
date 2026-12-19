@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { apiFetch, readJsonSafe } from "@/lib/api";
 
 export function useFetch(url, options = {}) {
   const { immediate = true } = options;
@@ -14,10 +15,10 @@ export function useFetch(url, options = {}) {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(overrideUrl, { cache: "no-store" });
-        const json = await res.json();
+        const res = await apiFetch(overrideUrl);
+        const json = await readJsonSafe(res, "Request failed");
         if (!res.ok) {
-          throw new Error(json.error || "Request failed");
+          throw new Error(json.message || json.error || "Request failed");
         }
         setData(json);
         return json;
@@ -34,10 +35,10 @@ export function useFetch(url, options = {}) {
   useEffect(() => {
     if (!immediate || !url) return;
     let active = true;
-    fetch(url, { cache: "no-store" })
+    apiFetch(url)
       .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Request failed");
+        const json = await readJsonSafe(res, "Request failed");
+        if (!res.ok) throw new Error(json.message || json.error || "Request failed");
         return json;
       })
       .then((json) => {

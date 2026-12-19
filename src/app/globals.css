@@ -4,48 +4,94 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --sms-bg: #f8fafc;
-  --sms-card: #ffffff;
-  --sms-border: #e2e8f0;
-  --sms-text: #0f172a;
-  --sms-muted: #64748b;
-  --sms-primary: #2563eb;
-  --sms-indigo: #4f46e5;
+  --rms-bg: #f1f5f9;
+  --rms-surface: #ffffff;
+  --rms-sidebar: #0f172a;
+  --rms-border: #e2e8f0;
+  --rms-text: #0f172a;
+  --rms-muted: #64748b;
+  --rms-primary: #4f46e5;
+  --rms-accent: #6366f1;
 }
 
 .dark {
-  --sms-bg: #0b1120;
-  --sms-card: #111827;
-  --sms-border: #1e293b;
-  --sms-text: #f8fafc;
-  --sms-muted: #94a3b8;
-  --sms-primary: #3b82f6;
-  --sms-indigo: #6366f1;
+  --rms-bg: #020617;
+  --rms-surface: #0f172a;
+  --rms-sidebar: #0b1120;
+  --rms-border: #1e293b;
+  --rms-text: #f8fafc;
+  --rms-muted: #94a3b8;
+  --rms-primary: #6366f1;
+  --rms-accent: #818cf8;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background-color: var(--sms-bg);
-  color: var(--sms-text);
+  background-color: var(--rms-bg);
+  color: var(--rms-text);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #e0e7ff;
+  color: #3730a3;
 }
 
+/* Smooth fade-in for dynamic dashboard sections */
+@keyframes rmsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: rmsFadeIn 0.2s ease-out;
+}
+
+/* Print-friendly official Result Sheet styles */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   .no-print {
     display: none !important;
   }
-  body {
+
+  body,
+  html {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
+  }
+
+  .print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
   }
 }

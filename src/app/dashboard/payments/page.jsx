@@ -16,6 +16,7 @@ import {
 import { Button, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatCard } from "@/components/shared/StatCard";
@@ -63,11 +64,12 @@ export default function PaymentsPage() {
       search,
     });
     const [pRes, sRes] = await Promise.all([
-      fetch(`/api/payments?${qs.toString()}`, { cache: "no-store" }),
-      fetch("/api/students?limit=100", { cache: "no-store" }),
+      apiFetch(`/api/payments?${qs.toString()}`),
+      apiFetch("/api/students?limit=100"),
     ]);
     const pData = await pRes.json();
-    const sData = await sRes.json();
+    if (!pRes.ok) throw new Error(pData.message || pData.error || "Failed to load payments");
+    const sData = sRes.ok ? await sRes.json() : { students: [] };
     return {
       payments: pData.payments || [],
       totalRevenue: pData.totalRevenue || 0,
@@ -121,9 +123,8 @@ export default function PaymentsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch("/api/payments", {
+      const res = await apiFetch("/api/payments", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
@@ -140,16 +141,16 @@ export default function PaymentsPage() {
 
   const markAsPaid = async (payment) => {
     try {
-      const res = await fetch(`/api/payments/${payment._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      const res = await apiFetch(`/api/payments/${payment._id}`, {
+        method: "PATCH",
         body: JSON.stringify({
           paidAmount: payment.amount,
           status: "Paid",
           paymentMethod: "Online Portal",
         }),
       });
-      if (!res.ok) throw new Error("Failed to mark as paid");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to mark as paid");
       toast.success(`Invoice ${payment.invoiceNo} marked as Paid`);
       loadPayments();
     } catch (err) {
@@ -187,8 +188,9 @@ export default function PaymentsPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/payments/${deleteTarget._id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete invoice");
+      const res = await apiFetch(`/api/payments/${deleteTarget._id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to delete invoice");
       toast.success("Invoice deleted");
       setDeleteTarget(null);
       loadPayments();
@@ -225,27 +227,21 @@ export default function PaymentsPage() {
           title="Collected Revenue"
           value={`$${totalRevenue.toLocaleString()}`}
           icon={DollarSign}
-          growth="+18.4%"
-          trend="up"
-          comparison="verified payments"
+          subtitle="Verified payments"
           tone="emerald"
         />
         <StatCard
           title="Pending Dues"
           value={`$${pendingAmount.toLocaleString()}`}
           icon={AlertCircle}
-          growth={`${overdueCount} invoices`}
-          trend="down"
-          comparison="unpaid / overdue"
+          subtitle={`${overdueCount} unpaid / overdue`}
           tone="rose"
         />
         <StatCard
           title="Total Invoices"
           value={payments.length}
           icon={CreditCard}
-          growth="Active Term"
-          trend="up"
-          comparison="billing records"
+          subtitle="Active billing records"
           tone="blue"
         />
       </div>

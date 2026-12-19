@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
   LogOut,
-  Mail,
   Menu,
   Search,
   Settings,
@@ -15,59 +14,36 @@ import {
 } from "lucide-react";
 import { Avatar, Chip, Dropdown, Label } from "@heroui/react";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch, resolveAssetUrl } from "@/lib/api";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { NAV_ITEMS } from "@/components/layout/Sidebar";
 import { ROLE_NAV_ACCESS } from "@/lib/rbac";
-
-const QUICK_MESSAGES = [
-  {
-    id: 1,
-    sender: "Prof. Priya Nair",
-    text: "Grade 10 Midterm marksheets are uploaded for verification.",
-    time: "18m ago",
-  },
-  {
-    id: 2,
-    sender: "Accounts Desk",
-    text: "December invoice reminders dispatched to pending guardians.",
-    time: "2h ago",
-  },
-  {
-    id: 3,
-    sender: "Dr. Julian Vance",
-    text: "Physics lab schedule finalized for Grade 11 & 12.",
-    time: "Yesterday",
-  },
-];
-
-const NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "Midterm Results Published",
-    desc: "Grade 10 official report cards are live.",
-    href: "/dashboard/results",
-  },
-  {
-    id: 2,
-    title: "Fee Payment Received",
-    desc: "INV-2026-1006 cleared by Nadia Okafor.",
-    href: "/dashboard/payments",
-  },
-  {
-    id: 3,
-    title: "New Notice Posted",
-    desc: "Winter Semester Examination schedule released.",
-    href: "/dashboard/notices",
-  },
-];
 
 export function TopNavbar({ onMobileMenuOpen }) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [notices, setNotices] = useState([]);
 
-  const allowedRoutes = ROLE_NAV_ACCESS[user?.role] || ROLE_NAV_ACCESS["Super Admin"];
+  // Load real notices from backend for notification bell (no fake/hardcoded data)
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    apiFetch("/api/notices", { skipAuthEvent: true })
+      .then((res) => (res.ok ? res.json() : { notices: [] }))
+      .then((data) => {
+        if (active) setNotices((data.notices || []).slice(0, 5));
+      })
+      .catch(() => {
+        if (active) setNotices([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const allowedRoutes = ROLE_NAV_ACCESS[user?.role] || ROLE_NAV_ACCESS.Student;
   const matchingLinks = searchQuery.trim()
     ? NAV_ITEMS.filter(
         (item) =>
@@ -76,7 +52,7 @@ export function TopNavbar({ onMobileMenuOpen }) {
       )
     : [];
 
-  const initials = (user?.name || "ED")
+  const initials = (user?.name || "RM")
     .split(" ")
     .map((n) => n[0])
     .slice(0, 2)
@@ -84,8 +60,8 @@ export function TopNavbar({ onMobileMenuOpen }) {
     .toUpperCase();
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-6 dark:border-slate-800 dark:bg-slate-900/90">
-      {/* Left: Mobile toggle + Search */}
+    <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
+      {/* Left: Mobile toggle + Global Search */}
       <div className="flex flex-1 items-center gap-3">
         <button
           type="button"
@@ -109,22 +85,22 @@ export function TopNavbar({ onMobileMenuOpen }) {
                 if (matchingLinks.length > 0) {
                   router.push(matchingLinks[0].href);
                   setSearchQuery("");
-                } else if (allowedRoutes.includes("/dashboard/students")) {
-                  router.push(`/dashboard/students?search=${encodeURIComponent(searchQuery)}`);
+                } else if (allowedRoutes.includes("/dashboard/results")) {
+                  router.push(`/dashboard/results?search=${encodeURIComponent(searchQuery)}`);
                   setSearchQuery("");
                 }
               }
             }}
-            placeholder="Search modules, students, or press Enter..."
-            className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-500"
+            placeholder="Search sections, results, or students..."
+            className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-500"
           />
 
           {searchFocused && searchQuery.trim() && (
             <div className="absolute left-0 right-0 top-11 z-40 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900">
               {matchingLinks.length > 0 && (
                 <div className="mb-1">
-                  <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Modules
+                  <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    Sections
                   </p>
                   {matchingLinks.map((item) => {
                     const Icon = item.icon;
@@ -133,27 +109,40 @@ export function TopNavbar({ onMobileMenuOpen }) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setSearchQuery("")}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
-                        <Icon className="h-4 w-4 text-blue-600" />
+                        <Icon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                         <span>{item.label}</span>
                       </Link>
                     );
                   })}
                 </div>
               )}
+              {allowedRoutes.includes("/dashboard/results") && (
+                <button
+                  type="button"
+                  onMouseDown={() => {
+                    router.push(`/dashboard/results?search=${encodeURIComponent(searchQuery)}`);
+                    setSearchQuery("");
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <span>
+                    Search results for <strong>&ldquo;{searchQuery}&rdquo;</strong>
+                  </span>
+                </button>
+              )}
               {allowedRoutes.includes("/dashboard/students") && (
                 <button
                   type="button"
                   onMouseDown={() => {
-                    router.push(
-                      `/dashboard/students?search=${encodeURIComponent(searchQuery)}`
-                    );
+                    router.push(`/dashboard/students?search=${encodeURIComponent(searchQuery)}`);
                     setSearchQuery("");
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <Search className="h-4 w-4 text-indigo-600" />
+                  <Search className="h-4 w-4 text-violet-600 dark:text-violet-400" />
                   <span>
                     Search students for <strong>&ldquo;{searchQuery}&rdquo;</strong>
                   </span>
@@ -164,89 +153,64 @@ export function TopNavbar({ onMobileMenuOpen }) {
         </div>
       </div>
 
-      {/* Right: Actions + User */}
+      {/* Right: Live Notifications + Theme Toggle + Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notifications Dropdown */}
         <Dropdown>
           <button
             type="button"
-            aria-label="Notifications"
+            aria-label="Announcements"
             className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
-              {NOTIFICATIONS.length}
-            </span>
+            {notices.length > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white">
+                {notices.length}
+              </span>
+            )}
           </button>
           <Dropdown.Popover className="w-80">
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
               <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                Notifications
-              </p>
-            </div>
-            <Dropdown.Menu onAction={(key) => router.push(String(key))}>
-              {NOTIFICATIONS.map((n) => (
-                <Dropdown.Item key={n.id} id={n.href} textValue={n.title}>
-                  <div className="flex flex-col gap-0.5 py-0.5">
-                    <Label className="text-xs font-semibold">{n.title}</Label>
-                    <span className="text-xs text-slate-500">{n.desc}</span>
-                  </div>
-                </Dropdown.Item>
-              ))}
-            </Dropdown.Menu>
-          </Dropdown.Popover>
-        </Dropdown>
-
-        {/* Messages Dropdown */}
-        <Dropdown>
-          <button
-            type="button"
-            aria-label="Messages"
-            className="relative hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 sm:flex dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            <Mail className="h-4 w-4" />
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-indigo-500" />
-          </button>
-          <Dropdown.Popover className="w-80">
-            <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                Recent Messages
+                Recent Announcements
               </p>
             </div>
             <Dropdown.Menu onAction={() => router.push("/dashboard/notices")}>
-              {QUICK_MESSAGES.map((m) => (
-                <Dropdown.Item key={m.id} id={String(m.id)} textValue={m.sender}>
-                  <div className="flex flex-col gap-0.5 py-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <Label className="text-xs font-semibold">{m.sender}</Label>
-                      <span className="text-[10px] text-slate-400">{m.time}</span>
-                    </div>
-                    <span className="line-clamp-1 text-xs text-slate-500">{m.text}</span>
-                  </div>
+              {notices.length === 0 ? (
+                <Dropdown.Item id="empty" textValue="No new announcements">
+                  <span className="text-xs text-slate-500">No new announcements yet.</span>
                 </Dropdown.Item>
-              ))}
+              ) : (
+                notices.map((n) => (
+                  <Dropdown.Item key={n._id} id={n._id} textValue={n.title}>
+                    <div className="flex flex-col gap-0.5 py-0.5">
+                      <Label className="text-xs font-semibold">{n.title}</Label>
+                      <span className="line-clamp-1 text-xs text-slate-500">{n.content}</span>
+                    </div>
+                  </Dropdown.Item>
+                ))
+              )}
             </Dropdown.Menu>
           </Dropdown.Popover>
         </Dropdown>
 
-        {/* Theme Toggle */}
         <ThemeToggle />
 
-        {/* User Profile Dropdown */}
         <Dropdown>
           <button
             type="button"
             className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-1 pl-1.5 pr-2.5 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
           >
             <Avatar size="sm" color="accent">
-              {user?.avatar && <Avatar.Image src={user.avatar} alt={user?.name || "User"} />}
+              {user?.avatar && (
+                <Avatar.Image src={resolveAssetUrl(user.avatar)} alt={user?.name || "User"} />
+              )}
               <Avatar.Fallback>{initials}</Avatar.Fallback>
             </Avatar>
             <div className="hidden text-left md:block">
               <p className="max-w-[130px] truncate text-xs font-semibold text-slate-900 dark:text-white">
                 {user?.name || "Loading..."}
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
                 {user?.role || "Account"}
               </p>
             </div>
@@ -268,8 +232,7 @@ export function TopNavbar({ onMobileMenuOpen }) {
 
             <Dropdown.Menu
               onAction={(key) => {
-                if (key === "settings") router.push("/dashboard/settings");
-                if (key === "profile") router.push("/dashboard/settings");
+                if (key === "settings" || key === "profile") router.push("/dashboard/settings");
                 if (key === "logout") logout();
               }}
             >

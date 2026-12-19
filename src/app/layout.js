@@ -2,9 +2,9 @@ import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
 export const metadata = {
-  title: "EduFlow SMS | Professional Student Management System",
+  title: "Result Management System | EduFlow RMS",
   description:
-    "Modern educational SaaS dashboard for managing students, faculty, courses, attendance, examinations, results, fees, and institutional analytics.",
+    "Modern educational management platform for managing students, teachers, classes, subjects, examinations, grading rules, results, and institutional analytics.",
 };
 
 export default function RootLayout({ children }) {

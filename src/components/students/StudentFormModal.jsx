@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Upload, X } from "lucide-react";
 import { Avatar, Button, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
+import { apiFetch, resolveAssetUrl } from "@/lib/api";
 
 const EMPTY_FORM = {
   studentId: "",
@@ -39,7 +40,7 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const res = await apiFetch("/api/upload", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setForm((prev) => ({ ...prev, profileImage: data.url }));
@@ -59,10 +60,9 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
         initialStudent ?
           `/api/students/${initialStudent._id}`
         : "/api/students";
-      const method = initialStudent ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const method = initialStudent ? "PATCH" : "POST";
+      const res = await apiFetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
@@ -88,7 +88,7 @@ function StudentFormInner({ initialStudent, onOpenChange, onSaved }) {
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950">
           <Avatar size="lg" color="accent">
             {form.profileImage && (
-              <Avatar.Image src={form.profileImage} alt={form.fullName} />
+              <Avatar.Image src={resolveAssetUrl(form.profileImage)} alt={form.fullName} />
             )}
             <Avatar.Fallback>
               {(form.fullName || "ST").slice(0, 2).toUpperCase()}

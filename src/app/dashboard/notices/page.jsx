@@ -5,6 +5,7 @@ import { Calendar, Megaphone, Pencil, Pin, Plus, Search, Trash2 } from "lucide-r
 import { Button, Chip, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -41,7 +42,7 @@ export default function NoticesPage() {
 
   const fetchNotices = useCallback(async () => {
     const qs = new URLSearchParams({ category, search });
-    const res = await fetch(`/api/notices?${qs.toString()}`, { cache: "no-store" });
+    const res = await apiFetch(`/api/notices?${qs.toString()}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     return data.notices || [];
@@ -88,13 +89,12 @@ export default function NoticesPage() {
     try {
       const url = editing ? `/api/notices/${editing._id}` : "/api/notices";
       const method = editing ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to save notice");
       toast.success(data.message || "Notice saved");
       setModalOpen(false);
       loadNotices();
@@ -109,8 +109,9 @@ export default function NoticesPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/notices/${deleteTarget._id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete notice");
+      const res = await apiFetch(`/api/notices/${deleteTarget._id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to delete notice");
       toast.success("Notice removed");
       setDeleteTarget(null);
       loadNotices();
@@ -214,6 +215,7 @@ export default function NoticesPage() {
                       type="button"
                       onClick={() => openModal(n)}
                       className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                      aria-label="Edit notice"
                       title="Edit notice"
                     >
                       <Pencil className="h-4 w-4" />
@@ -222,6 +224,7 @@ export default function NoticesPage() {
                       type="button"
                       onClick={() => setDeleteTarget(n)}
                       className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300"
+                      aria-label="Delete notice"
                       title="Delete notice"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -251,7 +254,7 @@ export default function NoticesPage() {
                     required
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -262,7 +265,7 @@ export default function NoticesPage() {
                     <select
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
                       <option value="Academic">Academic</option>
                       <option value="Examination">Examination</option>
@@ -279,7 +282,7 @@ export default function NoticesPage() {
                     <select
                       value={form.priority}
                       onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
                       <option value="Normal">Normal</option>
                       <option value="High">High</option>
@@ -293,7 +296,7 @@ export default function NoticesPage() {
                     <select
                       value={form.audience}
                       onChange={(e) => setForm({ ...form, audience: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
                       <option value="All">All</option>
                       <option value="Students">Students</option>
@@ -309,7 +312,7 @@ export default function NoticesPage() {
                       type="date"
                       value={form.publishDate}
                       onChange={(e) => setForm({ ...form, publishDate: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
                 </div>
@@ -322,7 +325,7 @@ export default function NoticesPage() {
                     required
                     value={form.content}
                     onChange={(e) => setForm({ ...form, content: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                 </div>
                 <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">

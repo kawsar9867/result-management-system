@@ -6,6 +6,7 @@ import { Eye, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import { Avatar, Button, Pagination } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch, resolveAssetUrl } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -46,9 +47,7 @@ function StudentsContent() {
       section,
       status,
     });
-    const res = await fetch(`/api/students?${qs.toString()}`, {
-      cache: "no-store",
-    });
+    const res = await apiFetch(`/api/students?${qs.toString()}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     return data;
@@ -97,7 +96,7 @@ function StudentsContent() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/students/${deleteTarget._id}`, {
+      const res = await apiFetch(`/api/students/${deleteTarget._id}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -250,7 +249,7 @@ function StudentsContent() {
                           <Avatar size="sm" color="accent">
                             {stu.profileImage && (
                               <Avatar.Image
-                                src={stu.profileImage}
+                                src={resolveAssetUrl(stu.profileImage)}
                                 alt={stu.fullName}
                               />
                             )}

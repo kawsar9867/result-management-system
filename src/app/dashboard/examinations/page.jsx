@@ -5,6 +5,7 @@ import { Calendar, Clock, FileSpreadsheet, MapPin, Pencil, Plus, Trash2 } from "
 import { Button, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -47,7 +48,7 @@ export default function ExaminationsPage() {
   const [deleting, setDeleting] = useState(false);
 
   const fetchExams = useCallback(async () => {
-    const res = await fetch("/api/examinations", { cache: "no-store" });
+    const res = await apiFetch("/api/examinations");
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     return data.examinations || [];
@@ -124,9 +125,8 @@ export default function ExaminationsPage() {
     try {
       const url = editing ? `/api/examinations/${editing._id}` : "/api/examinations";
       const method = editing ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
@@ -145,7 +145,7 @@ export default function ExaminationsPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/examinations/${deleteTarget._id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/examinations/${deleteTarget._id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete examination");
       toast.success("Examination deleted");
       setDeleteTarget(null);

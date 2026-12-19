@@ -1,96 +1,112 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Award, CheckCircle2, Download, Eye, Globe, Plus, Printer, Search, Trash2 } from "lucide-react";
+import { Award, CheckCircle2, Globe, Pencil, Plus, Printer, Search, Trash2 } from "lucide-react";
 import { Button, Modal } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { canWrite } from "@/lib/rbac";
-import { computeOverallResult } from "@/utils/grades";
+import { computeOverallResult, DEFAULT_GRADING_RULES } from "@/utils/grades";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { TableSkeleton } from "@/components/shared/LoadingSkeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { ResultSheetModal } from "@/components/results/ResultSheetModal";
 
 export default function ResultsPage() {
   const { user } = useAuth();
-  const writable = canWrite(user?.role, "results");
+  const canEnterMarks = canWrite(user?.role, "results");
+  const canPublish = canWrite(user?.role, "publishResults");
 
   const [results, setResults] = useState([]);
   const [exams, setExams] = useState([]);
   const [students, setStudents] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [gradingRules, setGradingRules] = useState(DEFAULT_GRADING_RULES);
+  const [gradingScaleName, setGradingScaleName] = useState("Standard 5.00 GPA");
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
   const [examFilter, setExamFilter] = useState("All");
+  const [classFilter, setClassFilter] = useState("All");
+  const [subjectFilter, setSubjectFilter] = useState("All");
 
   const [marksModalOpen, setMarksModalOpen] = useState(false);
+  const [editingResult, setEditingResult] = useState(null);
   const [selectedExamId, setSelectedExamId] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [marksRows, setMarksRows] = useState([
-    { subjectName: "Mathematics", obtainedMarks: 85, totalMarks: 100 },
-    { subjectName: "Physics", obtainedMarks: 80, totalMarks: 100 },
-    { subjectName: "Chemistry", obtainedMarks: 82, totalMarks: 100 },
-    { subjectName: "English", obtainedMarks: 88, totalMarks: 100 },
+    { subjectName: "Mathematics", obtainedMarks: 82, totalMarks: 100 },
+    { subjectName: "English", obtainedMarks: 76, totalMarks: 100 },
   ]);
-  const [publishNow, setPublishNow] = useState(true);
+  const [publishNow, setPublishNow] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [viewResult, setViewResult] = useState(null);
+  const [sheetResultId, setSheetResultId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchAllData = useCallback(async () => {
-    const qs = new URLSearchParams({ examId: examFilter, search });
-    const [rRes, eRes, sRes] = await Promise.all([
-      fetch(`/api/results?${qs.toString()}`, { cache: "no-store" }),
-      fetch("/api/examinations", { cache: "no-store" }),
-      fetch("/api/students?limit=100", { cache: "no-store" }),
+    const qs = new URLSearchParams({
+      examId: examFilter,
+      className: classFilter,
+      subject: subjectFilter,
+      search,
+    });
+    const [rRes, eRes, sRes, subRes, gRes] = await Promise.all([
+      apiFetch(`/api/results?${qs.toString()}`),
+      apiFetch("/api/examinations"),
+      canEnterMarks
+        ? apiFetch("/api/students?limit=100")
+        : Promise.resolve({ ok: true, json: async () => ({ students: [] }) }),
+      apiFetch("/api/subjects"),
+      apiFetch("/api/grades"),
     ]);
+
     const rData = await rRes.json();
-    const eData = await eRes.json();
-    const sData = await sRes.json();
-    return {
-      results: rData.results || [],
-      exams: eData.examinations || [],
-      students: sData.students || [],
-    };
-  }, [examFilter, search]);
+    if (!rRes.ok) throw new Error(rData.message || rData.error || "Failed to load results");
+    const eData = eRes.ok ? await eRes.json() : { examinations: [] };
+    const sData = sRes.ok ? await sRes.json() : { students: [] };
+    const subData = subRes.ok ? await subRes.json() : { subjects: [] };
+    const gData = gRes.ok ? await gRes.json() : {};
+    return { rData, eData, sData, subData, gData };
+  }, [examFilter, classFilter, subjectFilter, search, canEnterMarks]);
+
+  const applyData = useCallback(({ rData, eData, sData, subData, gData }) => {
+    setResults(rData.results || []);
+    setExams(eData.examinations || []);
+    setStudents(sData.students || []);
+    setSubjects(subData.subjects || []);
+    if (gData.defaultScale?.rules?.length) {
+      setGradingRules(gData.defaultScale.rules);
+      setGradingScaleName(gData.defaultScale.name || "Standard 5.00 GPA");
+    }
+    setSelectedExamId((prev) => prev || eData.examinations?.[0]?._id || "");
+    setSelectedStudentId((prev) => prev || sData.students?.[0]?._id || "");
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetchAllData();
-      setResults(res.results);
-      setExams(res.exams);
-      setStudents(res.students);
-      if (res.exams.length && !selectedExamId) {
-        setSelectedExamId(res.exams[0]._id);
-      }
-      if (res.students.length && !selectedStudentId) {
-        setSelectedStudentId(res.students[0]._id);
-      }
+      const payload = await fetchAllData();
+      applyData(payload);
     } catch (err) {
-      toast.error(err.message || "Failed to load results");
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
-  }, [fetchAllData, selectedExamId, selectedStudentId]);
+  }, [fetchAllData, applyData]);
 
   useEffect(() => {
     let active = true;
     fetchAllData()
-      .then((res) => {
-        if (!active) return;
-        setResults(res.results);
-        setExams(res.exams);
-        setStudents(res.students);
-        setSelectedExamId((prev) => prev || res.exams[0]?._id || "");
-        setSelectedStudentId((prev) => prev || res.students[0]?._id || "");
+      .then((payload) => {
+        if (active) applyData(payload);
       })
       .catch((err) => {
-        if (active) toast.error(err.message || "Failed to load results");
+        if (active) toast.error(err.message);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -98,7 +114,7 @@ export default function ResultsPage() {
     return () => {
       active = false;
     };
-  }, [fetchAllData]);
+  }, [fetchAllData, applyData]);
 
   const handleExamChange = (id) => {
     setSelectedExamId(id);
@@ -107,33 +123,89 @@ export default function ResultsPage() {
       setMarksRows(
         ex.subjects.map((s) => ({
           subjectName: s.subjectName,
-          obtainedMarks: 80,
+          obtainedMarks: 0,
           totalMarks: Number(s.totalMarks || 100),
         }))
       );
     }
   };
 
-  const livePreview = computeOverallResult(marksRows);
+  let livePreview = { totalObtained: 0, totalMax: 0, percentage: 0, gpa: 0, overallGrade: "—", status: "Pass" };
+  let liveError = "";
+  try {
+    livePreview = computeOverallResult(marksRows, gradingRules);
+  } catch (err) {
+    liveError = err.message;
+  }
+
+  const openNewMarksModal = () => {
+    setEditingResult(null);
+    setSelectedExamId(exams[0]?._id || "");
+    setSelectedStudentId(students[0]?._id || "");
+    setMarksRows(
+      exams[0]?.subjects?.length
+        ? exams[0].subjects.map((s) => ({
+            subjectName: s.subjectName,
+            obtainedMarks: 0,
+            totalMarks: Number(s.totalMarks || 100),
+          }))
+        : [
+            { subjectName: "Mathematics", obtainedMarks: 0, totalMarks: 100 },
+            { subjectName: "English", obtainedMarks: 0, totalMarks: 100 },
+          ]
+    );
+    setPublishNow(false);
+    setMarksModalOpen(true);
+  };
+
+  const openEditResultModal = (result) => {
+    setEditingResult(result);
+    setSelectedExamId(result.examId || "");
+    setSelectedStudentId(result.studentId || "");
+    setMarksRows(
+      (result.marks || []).length > 0
+        ? result.marks.map((m) => ({
+            subjectName: m.subjectName,
+            subjectCode: m.subjectCode || "",
+            obtainedMarks: Number(m.obtainedMarks || 0),
+            totalMarks: Number(m.totalMarks || 100),
+          }))
+        : [{ subjectName: "Mathematics", obtainedMarks: 0, totalMarks: 100 }]
+    );
+    setPublishNow(Boolean(result.published));
+    setMarksModalOpen(true);
+  };
 
   const handleSaveMarks = async (e) => {
     e.preventDefault();
+    if (liveError) {
+      toast.error(liveError);
+      return;
+    }
     setSaving(true);
     try {
-      const res = await fetch("/api/results", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          examId: selectedExamId,
-          studentId: selectedStudentId,
-          marks: marksRows,
-          published: publishNow,
-        }),
+      const url = editingResult ? `/api/results/${editingResult._id}` : "/api/results";
+      const method = editingResult ? "PATCH" : "POST";
+      const payload = editingResult
+        ? {
+            marks: marksRows,
+            ...(canPublish ? { published: publishNow } : {}),
+          }
+        : {
+            examId: selectedExamId,
+            studentId: selectedStudentId,
+            marks: marksRows,
+            published: canPublish ? publishNow : false,
+          };
+      const res = await apiFetch(url, {
+        method,
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      toast.success("Marks saved and grades calculated!");
+      if (!res.ok) throw new Error(data.message || data.error);
+      toast.success(data.message || (editingResult ? "Result updated!" : "Marks saved & graded!"));
       setMarksModalOpen(false);
+      setEditingResult(null);
       loadData();
     } catch (err) {
       toast.error(err.message);
@@ -144,57 +216,27 @@ export default function ResultsPage() {
 
   const togglePublish = async (result) => {
     try {
-      const res = await fetch(`/api/results/${result._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      const res = await apiFetch(`/api/results/${result._id}/publish`, {
+        method: "PATCH",
         body: JSON.stringify({ published: !result.published }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      toast.success(
-        !result.published ? "Result published to student portal" : "Result unpublished"
-      );
+      if (!res.ok) throw new Error(data.message || data.error);
+      toast.success(data.message);
       loadData();
     } catch (err) {
       toast.error(err.message);
     }
   };
 
-  const downloadResultSheet = (r) => {
-    const lines = [
-      "EDUFLOW ACADEMY & INSTITUTE — OFFICIAL RESULT SHEET",
-      "===================================================",
-      `Examination : ${r.examTitle}`,
-      `Student     : ${r.studentName} (${r.studentCode})`,
-      `Class/Sec   : ${r.className} - Section ${r.section} (Roll: ${r.rollNumber})`,
-      "---------------------------------------------------",
-      ...r.marks.map(
-        (m) =>
-          `${m.subjectName.padEnd(20)} | ${String(m.obtainedMarks).padStart(3)}/${m.totalMarks} | Grade: ${m.grade} | GPA: ${m.gpa}`
-      ),
-      "---------------------------------------------------",
-      `Total Marks : ${r.totalObtained} / ${r.totalMax}`,
-      `Percentage  : ${r.percentage}%`,
-      `Overall GPA : ${r.gpa}`,
-      `Final Grade : ${r.overallGrade} (${r.status})`,
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Result-${r.studentCode}-${r.examTitle.replace(/\s+/g, "-")}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Result sheet downloaded");
-  };
-
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/results/${deleteTarget._id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete result");
-      toast.success("Result removed");
+      const res = await apiFetch(`/api/results/${deleteTarget._id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error);
+      toast.success("Result deleted");
       setDeleteTarget(null);
       loadData();
     } catch (err) {
@@ -204,41 +246,40 @@ export default function ResultsPage() {
     }
   };
 
+  const inputCls =
+    "h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white";
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Results & Grades"
-        description="Enter student marks, auto-calculate GPAs & grades, publish official results, and download result sheets"
+        title="Results & Marksheets"
+        description={`Auto-graded using ${gradingScaleName}. Publish results to the student portal and print PDF transcripts.`}
         actions={
-          writable && (
+          canEnterMarks && (
             <Button
               size="sm"
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
-              onPress={() => setMarksModalOpen(true)}
+              className="bg-indigo-600 text-white"
+              onPress={openNewMarksModal}
             >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Add Student Marks
+              <Plus className="mr-1.5 h-4 w-4" /> Enter Marks
             </Button>
           )
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row dark:border-slate-800 dark:bg-slate-900">
-        <div className="relative flex-1">
+      {/* Search & Filters */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="relative lg:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by student name, ID, or exam..."
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            placeholder="Search student name, ID, roll, or exam..."
+            className={`${inputCls} pl-9`}
           />
         </div>
-        <select
-          value={examFilter}
-          onChange={(e) => setExamFilter(e.target.value)}
-          className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm sm:w-64 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-        >
+        <select value={examFilter} onChange={(e) => setExamFilter(e.target.value)} className={inputCls}>
           <option value="All">All Examinations</option>
           {exams.map((ex) => (
             <option key={ex._id} value={ex._id}>
@@ -246,104 +287,139 @@ export default function ResultsPage() {
             </option>
           ))}
         </select>
+        <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} className={inputCls}>
+          <option value="All">All Classes</option>
+          <option value="Grade 9">Grade 9</option>
+          <option value="Grade 10">Grade 10</option>
+          <option value="Grade 11">Grade 11</option>
+          <option value="Grade 12">Grade 12</option>
+        </select>
+        <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} className={inputCls}>
+          <option value="All">All Subjects</option>
+          {subjects.map((sub) => (
+            <option key={sub._id} value={sub.name}>
+              {sub.name}
+            </option>
+          ))}
+        </select>
       </div>
 
+      {/* Results Table */}
       {loading ? (
-        <TableSkeleton rows={5} />
+        <TableSkeleton rows={6} />
       ) : results.length === 0 ? (
         <EmptyState
           icon={Award}
           title="No results found"
-          description="No marksheets match your current filter."
+          description={
+            user?.role === "Student"
+              ? "No published examination results are available for your account yet."
+              : "Enter student marks for an examination to automatically calculate grades and GPA."
+          }
+          action={
+            canEnterMarks && (
+              <Button size="sm" className="bg-indigo-600 text-white" onPress={openNewMarksModal}>
+                <Plus className="mr-1.5 h-4 w-4" /> Enter First Result
+              </Button>
+            )
+          }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-slate-200/80 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-slate-200/80 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-3.5">Student</th>
                   <th className="px-4 py-3.5">Examination</th>
-                  <th className="px-4 py-3.5">Marks</th>
-                  <th className="px-4 py-3.5">Percentage / GPA</th>
-                  <th className="px-4 py-3.5">Grade & Result</th>
+                  <th className="px-4 py-3.5">Total Marks</th>
+                  <th className="px-4 py-3.5">GPA & Grade</th>
+                  <th className="px-4 py-3.5">Result</th>
                   <th className="px-4 py-3.5">Publication</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {results.map((r) => (
-                  <tr key={r._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                  <tr key={r._id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {r.studentName}
-                      </p>
-                      <p className="font-mono text-xs text-blue-600">
-                        {r.studentCode} • {r.className}
+                      <p className="font-semibold text-slate-900 dark:text-white">{r.studentName}</p>
+                      <p className="text-xs text-slate-500">
+                        {r.studentCode} • {r.className} ({r.rollNumber || "—"})
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-xs text-slate-700 dark:text-slate-300">
                       {r.examTitle}
                     </td>
-                    <td className="px-4 py-3.5 font-semibold">
-                      {r.totalObtained} / {r.totalMax}
-                    </td>
-                    <td className="px-4 py-3.5 text-xs">
-                      <span className="font-bold text-slate-900 dark:text-white">
-                        {r.percentage}%
-                      </span>{" "}
-                      <span className="text-slate-500">(GPA {r.gpa})</span>
+                    <td className="px-4 py-3.5 text-xs font-semibold">
+                      {r.totalObtained} / {r.totalMax} ({r.percentage}%)
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-lg bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                          {r.overallGrade}
-                        </span>
-                        <StatusBadge status={r.status} />
-                      </div>
+                      <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        {Number(r.gpa || 0).toFixed(2)}
+                      </span>
+                      <span className="ml-2 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                        {r.overallGrade}
+                      </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      {writable ? (
-                        <button
-                          type="button"
-                          onClick={() => togglePublish(r)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-                            r.published
-                              ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"
-                              : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                          }`}
-                        >
-                          <Globe className="h-3 w-3" />
-                          {r.published ? "Published" : "Draft (Publish)"}
-                        </button>
-                      ) : (
-                        <StatusBadge status={r.published ? "Published" : "Pending"} />
-                      )}
+                      <StatusBadge status={r.status} />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <StatusBadge status={r.published ? "Published" : "Draft"} />
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setViewResult(r)}
-                          title="View Report Card"
-                          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                          onClick={() => setSheetResultId(r._id)}
+                          title="Print / Download Result Sheet"
+                          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
-                          <Eye className="h-4 w-4" />
+                          <Printer className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => downloadResultSheet(r)}
-                          title="Download Result Sheet"
-                          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
-                        >
-                          <Download className="h-4 w-4" />
-                        </button>
-                        {writable && (
+                        {canEnterMarks && (canPublish || !r.published) && (
+                          <button
+                            type="button"
+                            onClick={() => openEditResultModal(r)}
+                            aria-label={`Edit result for ${r.studentName}`}
+                            title="Edit Marks"
+                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                        )}
+                        {canPublish && (
+                          <button
+                            type="button"
+                            onClick={() => togglePublish(r)}
+                            title={r.published ? "Unpublish" : "Publish"}
+                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            {r.published ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                            ) : (
+                              <Globe className="h-4 w-4" />
+                            )}
+                          </button>
+                        )}
+                        {canEnterMarks && (canPublish || !r.published) && (
+                          <button
+                            type="button"
+                            onClick={() => openEditResultModal(r)}
+                            aria-label={`Edit result for ${r.studentName}`}
+                            title="Edit Marks"
+                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                        )}
+                        {canPublish && (
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(r)}
                             title="Delete Result"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300"
+                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-rose-950/40"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -358,26 +434,33 @@ export default function ResultsPage() {
         </div>
       )}
 
-      {/* Add Marks Modal */}
+      {/* Enter Marks Modal */}
       <Modal.Backdrop isOpen={marksModalOpen} onOpenChange={setMarksModalOpen}>
         <Modal.Container size="lg" placement="auto">
           <Modal.Dialog className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
             <Modal.CloseTrigger />
             <Modal.Header>
-              <Modal.Heading>Enter Marks & Auto-Calculate Grades</Modal.Heading>
+              <Modal.Heading>
+                {editingResult
+                  ? `Edit Marks — ${editingResult.studentName}`
+                  : "Enter Examination Marks"}
+              </Modal.Heading>
             </Modal.Header>
             <form onSubmit={handleSaveMarks}>
               <Modal.Body className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Examination
+                      Examination *
                     </label>
                     <select
+                      required
+                      disabled={Boolean(editingResult)}
+                      className={`${inputCls} disabled:opacity-60`}
                       value={selectedExamId}
                       onChange={(e) => handleExamChange(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
+                      <option value="">Select exam</option>
                       {exams.map((ex) => (
                         <option key={ex._id} value={ex._id}>
                           {ex.title} ({ex.className})
@@ -387,96 +470,135 @@ export default function ResultsPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Student
+                      Student *
                     </label>
                     <select
+                      required
+                      disabled={Boolean(editingResult)}
+                      className={`${inputCls} disabled:opacity-60`}
                       value={selectedStudentId}
                       onChange={(e) => setSelectedStudentId(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
-                      {students.map((stu) => (
-                        <option key={stu._id} value={stu._id}>
-                          {stu.fullName} ({stu.studentId})
+                      <option value="">Select student</option>
+                      {students.map((st) => (
+                        <option key={st._id} value={st._id}>
+                          {st.fullName} ({st.studentId} — {st.className})
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Subject Marks
-                  </p>
-                  {marksRows.map((row, idx) => {
-                    const computedSub = livePreview.marks[idx];
-                    return (
-                      <div
-                        key={idx}
-                        className="grid grid-cols-12 items-center gap-2 rounded-xl border border-slate-200 p-2.5 dark:border-slate-800"
+                <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Subject-wise Marks
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onPress={() =>
+                        setMarksRows((prev) => [
+                          ...prev,
+                          { subjectName: "", obtainedMarks: 0, totalMarks: 100 },
+                        ])
+                      }
+                    >
+                      <Plus className="mr-1 h-3.5 w-3.5" /> Add Subject
+                    </Button>
+                  </div>
+
+                  {marksRows.map((row, idx) => (
+                    <div key={idx} className="grid grid-cols-12 gap-2">
+                      <input
+                        required
+                        placeholder="Subject name"
+                        className={`${inputCls} col-span-6`}
+                        value={row.subjectName}
+                        onChange={(e) => {
+                          const next = [...marksRows];
+                          next[idx] = { ...next[idx], subjectName: e.target.value };
+                          setMarksRows(next);
+                        }}
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        max={row.totalMarks}
+                        required
+                        placeholder="Obtained"
+                        className={`${inputCls} col-span-3`}
+                        value={row.obtainedMarks}
+                        onChange={(e) => {
+                          const next = [...marksRows];
+                          next[idx] = { ...next[idx], obtainedMarks: Number(e.target.value) };
+                          setMarksRows(next);
+                        }}
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        required
+                        placeholder="Total"
+                        className={`${inputCls} col-span-2`}
+                        value={row.totalMarks}
+                        onChange={(e) => {
+                          const next = [...marksRows];
+                          next[idx] = { ...next[idx], totalMarks: Number(e.target.value) };
+                          setMarksRows(next);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setMarksRows((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label="Remove subject row"
+                        title="Remove subject row"
+                        className="col-span-1 flex items-center justify-center rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50"
                       >
-                        <input
-                          required
-                          className="col-span-5 h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-                          value={row.subjectName}
-                          onChange={(e) => {
-                            const next = [...marksRows];
-                            next[idx].subjectName = e.target.value;
-                            setMarksRows(next);
-                          }}
-                        />
-                        <input
-                          type="number"
-                          min={0}
-                          max={row.totalMarks}
-                          className="col-span-3 h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-                          value={row.obtainedMarks}
-                          onChange={(e) => {
-                            const next = [...marksRows];
-                            next[idx].obtainedMarks = Number(e.target.value);
-                            setMarksRows(next);
-                          }}
-                        />
-                        <span className="col-span-2 text-xs text-slate-500">
-                          / {row.totalMarks}
-                        </span>
-                        <span className="col-span-2 text-right text-xs font-bold text-indigo-600">
-                          {computedSub?.grade} ({computedSub?.gpa})
-                        </span>
-                      </div>
-                    );
-                  })}
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-900 dark:bg-blue-950/50 dark:text-blue-200">
-                  <span>
-                    Total: {livePreview.totalObtained}/{livePreview.totalMax} (
-                    {livePreview.percentage}%)
-                  </span>
-                  <span>
-                    Grade: {livePreview.overallGrade} • GPA: {livePreview.gpa} ({livePreview.status})
-                  </span>
+                {/* Live calculation preview */}
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs dark:border-indigo-900 dark:bg-indigo-950/40">
+                  {liveError ? (
+                    <p className="font-semibold text-rose-600">{liveError}</p>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Total: <strong>{livePreview.totalObtained}/{livePreview.totalMax}</strong> ({livePreview.percentage}%)
+                      </span>
+                      <span>
+                        GPA: <strong>{Number(livePreview.gpa || 0).toFixed(2)}</strong>
+                      </span>
+                      <span>
+                        Grade: <strong>{livePreview.overallGrade}</strong> ({livePreview.status})
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={publishNow}
-                    onChange={(e) => setPublishNow(e.target.checked)}
-                    className="h-4 w-4 rounded accent-blue-600"
-                  />
-                  Publish result immediately to student portal
-                </label>
+                {canPublish && (
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={publishNow}
+                      onChange={(e) => setPublishNow(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                    />
+                    Publish immediately to student portal
+                  </label>
+                )}
               </Modal.Body>
               <Modal.Footer className="mt-4">
                 <Button type="button" variant="tertiary" onPress={() => setMarksModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  isPending={saving}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
-                >
-                  Save & Calculate Grade
+                <Button type="submit" isPending={saving} className="bg-indigo-600 text-white">
+                  {editingResult ? "Update Result" : "Save & Grade Marks"}
                 </Button>
               </Modal.Footer>
             </form>
@@ -484,85 +606,18 @@ export default function ResultsPage() {
         </Modal.Container>
       </Modal.Backdrop>
 
-      {/* Printable Report Card Modal */}
-      <Modal.Backdrop
-        isOpen={Boolean(viewResult)}
-        onOpenChange={(open) => !open && setViewResult(null)}
-      >
-        <Modal.Container size="md" placement="auto">
-          <Modal.Dialog className="sm:max-w-xl">
-            <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>Official Student Result Report</Modal.Heading>
-            </Modal.Header>
-            {viewResult && (
-              <Modal.Body className="space-y-4">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-                  <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                    {viewResult.examTitle}
-                  </p>
-                  <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
-                    {viewResult.studentName}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    ID: {viewResult.studentCode} • {viewResult.className} (Sec {viewResult.section})
-                    • Roll: {viewResult.rollNumber}
-                  </p>
-                </div>
-
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800">
-                    <tr>
-                      <th className="py-2">Subject</th>
-                      <th className="py-2">Obtained</th>
-                      <th className="py-2">Total</th>
-                      <th className="py-2">Grade</th>
-                      <th className="py-2 text-right">GPA</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {viewResult.marks.map((m, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 font-medium">{m.subjectName}</td>
-                        <td className="py-2">{m.obtainedMarks}</td>
-                        <td className="py-2 text-slate-500">{m.totalMarks}</td>
-                        <td className="py-2 font-bold text-indigo-600">{m.grade}</td>
-                        <td className="py-2 text-right">{m.gpa}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Final: {viewResult.overallGrade} ({viewResult.percentage}%)
-                  </span>
-                  <span>GPA {viewResult.gpa}</span>
-                </div>
-              </Modal.Body>
-            )}
-            <Modal.Footer>
-              <Button variant="tertiary" onPress={() => window.print()}>
-                <Printer className="mr-1.5 h-4 w-4" /> Print
-              </Button>
-              <Button
-                className="bg-blue-600 text-white"
-                onPress={() => viewResult && downloadResultSheet(viewResult)}
-              >
-                <Download className="mr-1.5 h-4 w-4" /> Download Sheet
-              </Button>
-            </Modal.Footer>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
+      <ResultSheetModal
+        resultId={sheetResultId}
+        isOpen={Boolean(sheetResultId)}
+        onOpenChange={(open) => !open && setSheetResultId(null)}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         title="Delete Result Record?"
-        description={`Delete result for ${deleteTarget?.studentName} in ${deleteTarget?.examTitle}?`}
-        confirmLabel="Delete"
+        description={`Permanently delete ${deleteTarget?.studentName}'s result for ${deleteTarget?.examTitle}?`}
+        confirmLabel="Delete Result"
         loading={deleting}
         onConfirm={handleDelete}
       />
